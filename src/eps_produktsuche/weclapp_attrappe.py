@@ -118,6 +118,8 @@ class Attrappe:
                 elif schluessel.endswith("-ilike"):
                     feld, w = schluessel[:-6], str(wert).strip("%").lower()
                     liste = [x for x in liste if w in str(x.get(feld, "")).lower()]
+            if teile[-1] == "count":                                  # GET /article/count → {"result": Anzahl}
+                return {"result": len(liste)}
             groesse, seite = int((params or {}).get("pageSize", 100)), int((params or {}).get("page", 1))
             return {"result": liste[(seite - 1) * groesse: seite * groesse]}
         if methode == "POST" and len(teile) == 1:
@@ -141,4 +143,15 @@ class Attrappe:
                 self.daten["purchaseOrderRequest"].append(r)
                 neu.append(r)
             return {"result": neu}
+        if methode == "PUT" and len(teile) == 3 and teile[1] == "id":
+            a = next((x for x in self.daten.get(art, []) if x["id"] == teile[2]), None)
+            if a is None:
+                raise ValueError(f"Attrappe: {pfad} nicht gefunden")
+            d = dict(daten or {})
+            version = d.pop("version", None)
+            if version is not None and str(version) != str(a.get("version", "0")):
+                raise ValueError("Attrappe: Version veraltet (wie Weclapp 409)")
+            a.update(d)
+            a["version"] = str(int(a.get("version", "0")) + 1)
+            return a
         raise ValueError(f"Attrappe kennt {methode} {pfad} nicht")

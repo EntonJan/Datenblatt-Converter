@@ -118,5 +118,9 @@ z. B. `Stromquelle 0-30V 1kA 30kW`, `E-Last 500V 100A`, `230VAC 3kVA`, oder eine
   eine Warnung „Ungeklärte Punkte“ mit allem, was die Suche nicht anhand der Shopdaten prüfen kann (z. B.
   Regelgenauigkeit, Interlock, Schnittstellen) – zum Abhaken und Kopieren; erneut über einen Klick auf die
   blaue Infozeile.
+- **Neu in 1.6:** Stand der Testversion (Branch `weclapp`) für alle übernommen: Weclapp-Anbindung (Gerätedaten aus Weclapp,
+  technische Werte `eps_…` per API schreiben mit Vorschau/Einzeltest, Diagnose), Importdateien im echten Weclapp-Format
+  (Geräte, Lieferanten, Bezugsquellen), MCP-Server (nur lesen). Alles Weclapp-Bezogene bleibt hinter „Experimentelle
+  Funktionen“ in den Einstellungen und braucht Adresse + eigenen Token – ohne das arbeitet die Produktsuche wie bisher.
 - **Gemeinsame Testfälle** mit dem Produktkonfigurator: `tests/gemeinsame-suchfaelle.json` (in beiden Repos identisch).
 - Eigene Releases mit Tag `produktsuche-v<Version>` (stören das Selbst-Update des Converters nicht).
