@@ -525,6 +525,9 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
         self._zeile(g, "Technische Werte", "eps_-Werte aus Weclapp-eps-Werte.csv in die Artikel schreiben – erst Vorschau, "
                                            "dann Einzeltest; geschrieben wird nur nach Klick",
                     TH.knopf(g, "Werte schreiben …", self.werte_schreiben, height=32))
+        self._zeile(g, "Bedingungen", "Zahlungs- und Lieferbedingungen aus Zahlungs-und-Lieferbedingungen_Weclapp.xlsx "
+                                      "anlegen – Vorschau, Test, dann alle",
+                    TH.knopf(g, "Bedingungen anlegen …", self.bedingungen_anlegen, height=32))
         self.weclapp_status = TH.text(g, "", 12, farbe=TH.GRAU, anchor="w", justify="left", wraplength=560)
         self.weclapp_status.pack(fill="x", padx=18, pady=(0, 14))
 
@@ -646,6 +649,16 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
             messagebox.showinfo("Weclapp", "Erst die Weclapp-Adresse eintragen.", parent=self)
             return
         WerteDialog(self.app, e)
+
+    def bedingungen_anlegen(self):
+        """Dialog: Zahlungs-/Lieferbedingungen in Weclapp anlegen – Vorschau, Test, alle (nur nach Klick)."""
+        from .einstellungen import Einstellungen
+        from .weclapp_bedingungen_dialog import BedingungenDialog
+        e = Einstellungen(weclapp_adresse=self.weclapp.get().strip())
+        if not e.weclapp_adresse:
+            messagebox.showinfo("Weclapp", "Erst die Weclapp-Adresse eintragen.", parent=self)
+            return
+        BedingungenDialog(self.app, e)
 
     def diagnose_speichern(self):
         """Weclapp-Rohdaten (Zusatzfelder, letzte Artikel) als JSON speichern – nur lesen, ohne Token in der Datei."""

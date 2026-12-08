@@ -122,5 +122,9 @@ z. B. `Stromquelle 0-30V 1kA 30kW`, `E-Last 500V 100A`, `230VAC 3kVA`, oder eine
   technische Werte `eps_…` per API schreiben mit Vorschau/Einzeltest, Diagnose), Importdateien im echten Weclapp-Format
   (Geräte, Lieferanten, Bezugsquellen), MCP-Server (nur lesen). Alles Weclapp-Bezogene bleibt hinter „Experimentelle
   Funktionen“ in den Einstellungen und braucht Adresse + eigenen Token – ohne das arbeitet die Produktsuche wie bisher.
+- **Testversion 1.6.1:** Einstellungen → Weclapp → „Bedingungen anlegen …“: Zahlungs- und Lieferbedingungen aus
+  `Zahlungs-und-Lieferbedingungen_Weclapp.xlsx` (Empfehlung „Anlegen“) per API anlegen – Name „Nr. – Bezeichnung“ wie in
+  den Importdateien, Zahlungsbedingung = `/termOfPayment` (Tage, Skonto), Lieferbedingung = `/shipmentMethod`;
+  Vorschau → eine testweise → alle, vorhandene Namen werden übersprungen.
 - **Gemeinsame Testfälle** mit dem Produktkonfigurator: `tests/gemeinsame-suchfaelle.json` (in beiden Repos identisch).
 - Eigene Releases mit Tag `produktsuche-v<Version>` (stören das Selbst-Update des Converters nicht).
