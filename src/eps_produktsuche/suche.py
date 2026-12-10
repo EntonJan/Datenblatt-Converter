@@ -148,7 +148,7 @@ def anfrage_lesen(text: str) -> Anfrage:
     if a.leistung is not None:
         a.erkannt.append(f"P = {zahl_text(a.leistung, 'W')}")
     elif a.spannung and a.strom:
-        a.erkannt.append(f"P = U × I = {zahl_text(a.spannung * a.strom, 'W')}")
+        a.erkannt.append(f"P offen (U × I = {zahl_text(a.spannung * a.strom, 'W')})")
     if a.ausgang and not a.geraetetyp:
         a.erkannt.append(f"{a.ausgang}-Ausgang")
     if a.geraetetyp:
