@@ -202,12 +202,13 @@ class Treffer:
     anzahl: int = 1
     reserve: dict = field(default_factory=dict)
     hinweis: str = ""
+    p_anteil: float = 1.0          # Autoranging: P_max / (U × I) – bei Gleichstand gewinnt mehr Leistung
 
     @property
     def rang(self) -> tuple:
         ueber = sum(math.log(f) for f in self.reserve.values() if f and f >= 1)
         unter = sum(-math.log(f) for f in self.reserve.values() if f and f < 1)
-        return (REIHENFOLGE[self.kategorie], self.anzahl, unter, ueber)
+        return (REIHENFOLGE[self.kategorie], self.anzahl, unter, ueber, -self.p_anteil)
 
     @property
     def bewertung(self) -> str:
@@ -346,11 +347,14 @@ def _bewerten_werte(g: Geraet, a: Anfrage) -> Treffer | None:
     # Ohne Leistungsangabe ist U × I nur eine Annahme: Viele Geräte (z. B. EA) haben einen leistungsgeführten
     # Ausgang (Autoranging) und liefern U_max und I_max nicht gleichzeitig. Reichen U und I einzeln, ist das Gerät
     # ein Treffer – mit Hinweis, was beim gewünschten Arbeitspunkt tatsächlich geht.
-    if not a.leistung and u and i and fp is not None and fp < 1 and (fu is None or fu >= 1) and fi >= 1:
-        i_bei_u, u_bei_i = min(g.imax, g.pmax / u), min(g.umax, g.pmax / i)
-        return treffer(LEISTUNGSBEGRENZT, hinweis=(
-            f"Autoranging, max. {zahl_text(g.pmax, 'W')}: bei {zahl_text(u, 'V')} max. {zahl_text(round(i_bei_u, 1), 'A')}, "
-            f"bei {zahl_text(i, 'A')} max. {zahl_text(round(u_bei_i, 1), 'V')} – U und I nicht gleichzeitig voll"))
+    # Nur DC: AC-Quellen haben feste Stufen bzw. VA – dort bleibt U × I der Bedarf.
+    if not a.leistung and not g.ac and u and i and fp is not None and fp < 1 and (fu is None or fu >= 1) and fi >= 1:
+        i_bei_u, u_bei_i = _arbeitspunkte(g, a)
+        t = treffer(LEISTUNGSBEGRENZT, hinweis=(
+            f"Autoranging, max. {zahl_text(g.pmax, 'W')}: bei {zahl_text(u, 'V')} max. {zahl_text(i_bei_u, 'A')}, "
+            f"bei {zahl_text(i, 'A')} max. {zahl_text(u_bei_i, 'V')} – U und I nicht gleichzeitig voll"))
+        t.p_anteil = fp
+        return t
     grenze = min(g.parallel_max or MAX_GERAETE, 64)
     if (fu is None or fu >= 1) and g.parallel:
         n = math.ceil(max(1 / f for f in (fi, fp) if f is not None) - 1e-9)
@@ -428,7 +432,8 @@ def _empfehlungszeile(t: Treffer, en: bool, a: Anfrage | None = None) -> str:
 
 def _arbeitspunkte(g: Geraet, a: Anfrage) -> tuple[float, float]:
     """(Strom bei der gewünschten Spannung, Spannung beim gewünschten Strom) eines leistungsbegrenzten Geräts."""
-    return round(min(g.imax, g.pmax / a.spannung), 1), round(min(g.umax, g.pmax / a.strom), 1)
+    ab = lambda x: math.floor(x * 10 + 1e-9) / 10          # Maximalwerte abrunden, nie zu viel versprechen
+    return ab(min(g.imax, g.pmax / a.spannung)), ab(min(g.umax, g.pmax / a.strom))
 
 
 # ---------------------------------------------------------------- Rückfrage bei Autoranging (v1.6.1)
@@ -464,9 +469,12 @@ def rueckfrage(treffer: list[Treffer], a: Anfrage, sprache: str = "de") -> str:
     if a_t and a_t.g.pmax:
         i_u, u_i = _arbeitspunkte(a_t.g, a)
         p = zahl_text(a_t.g.pmax, "W")
-        text += (f"\nOr is a unit with a flexible output (autoranging) and {p} sufficient? It delivers, for example, "
+        last = "last" in (a_t.g.geraetetyp or "").lower()
+        text += (f"\nOr is a unit with a flexible {'input' if last else 'output'} (autoranging) and {p} sufficient? "
+                 f"It {'handles' if last else 'delivers'}, for example, "
                  f"{i} at up to {zahl_text(u_i, 'V')} or {u} at up to {zahl_text(i_u, 'A')}." if en else
-                 f"\nOder genügt ein Gerät mit flexiblem Ausgang (Autoranging) und {p}? Es liefert z. B. {i} bei bis zu "
+                 f"\nOder genügt ein Gerät mit flexiblem {'Eingang' if last else 'Ausgang'} (Autoranging) und {p}? "
+                 f"Es {'nimmt' if last else 'liefert'} z. B. {i} bei bis zu "
                  f"{zahl_text(u_i, 'V')} oder {u} bei bis zu {zahl_text(i_u, 'A')}.")
     text += ("\nUnits with autoranging are usually more compact and less expensive than units with the full power "
              "U × I. If you know the maximum power of your device under test, please let us know." if en else
@@ -503,7 +511,8 @@ def varianten(treffer: list[Treffer], a: Anfrage, sprache: str = "de") -> str:
 def empfehlung(treffer: list[Treffer], a: Anfrage, sprache: str = "de", alternative_zu: str = "") -> str:
     en = sprache == "en"
     zeilen = [_empfehlungszeile(t, en, a) for t in treffer]
-    bedarf = ", ".join(zahl_text(x, e) for x, e in ((a.spannung, "V"), (a.strom, "A"), (a.leistung_bedarf, "W")) if x)
+    # nur die angegebene Leistung nennen – U × I ist ohne Angabe keine Anforderung (Autoranging, v1.6.1)
+    bedarf = ", ".join(zahl_text(x, e) for x, e in ((a.spannung, "V"), (a.strom, "A"), (a.leistung, "W")) if x)
     if alternative_zu:
         werte = "" if re.search(r"\d\s*V\b", alternative_zu) or not bedarf else f" ({bedarf})"
         kopf = (f"As an alternative to {alternative_zu}{werte} we recommend:" if en

@@ -150,7 +150,7 @@ def erzeugen(ziel: Path, treffer: list, anfrage: Q.Anfrage, fremd=None, sprache:
                "typ": (TYP_EN.get(anfrage.geraetetyp, anfrage.geraetetyp) if sp == "en" else anfrage.geraetetyp) or "–",
                "spannung": Q.zahl_text(anfrage.spannung, "V") if anfrage.spannung else "–",
                "strom": Q.zahl_text(anfrage.strom, "A") if anfrage.strom else "–",
-               "leistung": Q.zahl_text(anfrage.leistung_bedarf, "W") if anfrage.leistung_bedarf else "–",
+               "leistung": Q.zahl_text(anfrage.leistung, "W") if anfrage.leistung else "–",   # nur angegebene (v1.6.1)
                "bauform": (BAUFORM_EN.get(anfrage.bauform, anfrage.bauform) if sp == "en" else anfrage.bauform) or "–",
                "merkmale": ", ".join(x for x in (t["bidirektional"] if anfrage.bidirektional else "",
                                                  t["rueckspeisung"] if anfrage.rueckspeisung else "",
