@@ -691,6 +691,13 @@ class App(ctk.CTk):
         TH.knopf(self.unten_links, "EN", lambda: self.kopieren("en"), width=44).pack(side="left", padx=(4, 0))
         TH.knopf(self.unten_links, "Datenblatt", self.pdf, width=96).pack(side="left", padx=(8, 0))
         TH.knopf(self.unten_links, "Shopseite", self.shopseite, width=96).pack(side="left", padx=(8, 0))
+        # nur sichtbar, wenn die Leistung fehlt und Autoranging-Geräte vorne liegen (Rückfrage nötig)
+        self.rueckfrage_rahmen = ctk.CTkFrame(self.unten_links, fg_color="transparent")
+        TH.knopf(self.rueckfrage_rahmen, "Rückfrage kopieren (DE)", lambda: self.rueckfrage_kopieren("de")).pack(side="left")
+        TH.knopf(self.rueckfrage_rahmen, "EN", lambda: self.rueckfrage_kopieren("en"), width=44).pack(side="left", padx=(4, 0))
+        TH.knopf(self.rueckfrage_rahmen, "2 Varianten (DE)", lambda: self.varianten_kopieren("de")).pack(side="left", padx=(8, 0))
+        TH.knopf(self.rueckfrage_rahmen, "EN", lambda: self.varianten_kopieren("en"), width=44).pack(side="left", padx=(4, 0))
+        self.rueckfrage_aktiv = False
         self.unten = unten
         self._suche_packen()
 
@@ -951,6 +958,7 @@ class App(ctk.CTk):
         text = self.eingabe.get().strip()
         a = self.anfrage()
         self.zusammenfassung.configure(text="")
+        self._rueckfrage_zeigen(False)
         if not self.geraete:
             self._erkannt_zeigen("Noch keine Shopdaten – „Shop neu einlesen“ (dauert ca. 1–3 Minuten).")
             self._karten_zeigen()
@@ -1018,9 +1026,43 @@ class App(ctk.CTk):
         n = {k: sum(1 for t in self.treffer if t.kategorie == k) for k in FARBEN}
         self.zusammenfassung.configure(
             text=f"{len(self.treffer)} Treffer in {len(gruppen)} Serien · {n[Q.PASST]} genau · {n[Q.GROESSER]} größer · "
-                 f"{n[Q.PARALLEL] + n[Q.REIHE]} mit mehreren Geräten"
+                 + (f"{n[Q.LEISTUNGSBEGRENZT]} Autoranging · " if n[Q.LEISTUNGSBEGRENZT] else "")
+                 + f"{n[Q.PARALLEL] + n[Q.REIHE]} mit mehreren Geräten"
                  + (f" · {n[Q.KNAPP_DARUNTER]} knapp darunter" if n[Q.KNAPP_DARUNTER] else ""))
         self.info.configure(text="Keine Treffer – Gerätetyp auf „alle“ stellen?" if not self.treffer and a.geraetetyp else TASTEN)
+        self._rueckfrage_zeigen(Q.rueckfrage_noetig(self.treffer, a))
+        if self.rueckfrage_aktiv:
+            self.info.configure(text="Rückfrage sinnvoll: Leistung nicht angegeben, vorne liegen Autoranging-Geräte "
+                                     "(U und I nicht gleichzeitig voll) – „Rückfrage kopieren“ oder „2 Varianten“ anbieten.")
+
+    def _rueckfrage_zeigen(self, an: bool):
+        self.rueckfrage_aktiv = an
+        if an:
+            self.rueckfrage_rahmen.pack(side="left", padx=(16, 0))
+        else:
+            self.rueckfrage_rahmen.pack_forget()
+
+    def rueckfrage_kopieren(self, sprache: str):
+        """Rückfrage an den Kunden (U und I gleichzeitig nötig?) in die Zwischenablage; Mail per Rechtsklick in der
+        Anfragenliste nach „Rückfrage Kunde“ verschieben."""
+        if not self.rueckfrage_aktiv:
+            return
+        self.clipboard_clear()
+        self.clipboard_append(Q.rueckfrage(self.treffer, self.anfrage(), sprache))
+        self.info.configure(text=f"Rückfrage in die Zwischenablage kopiert ({sprache.upper()}). Die Mail nach dem Senden "
+                                 "unter Anfragen → „Rückfrage Kunde“ ablegen.")
+        a_t, _ = Q.varianten_waehlen(self.treffer)
+        self._merken(f"Rückfrage {sprache.upper()}", [a_t] if a_t else [])
+
+    def varianten_kopieren(self, sprache: str):
+        """Angebotstext mit Variante A (Autoranging) und B (volle Leistung) in die Zwischenablage."""
+        if not self.rueckfrage_aktiv:
+            return
+        tr = [t for t in Q.varianten_waehlen(self.treffer) if t]
+        self.clipboard_clear()
+        self.clipboard_append(Q.varianten(self.treffer, self.anfrage(), sprache))
+        self.info.configure(text=f"Zwei Varianten in die Zwischenablage kopiert ({sprache.upper()}).")
+        self._merken(f"2 Varianten {sprache.upper()}", tr)
 
     def _karten_zeigen(self):
         for i, k in enumerate(self.karten):

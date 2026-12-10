@@ -88,7 +88,9 @@ z. B. `Stromquelle 0-30V 1kA 30kW`, `E-Last 500V 100A`, `230VAC 3kVA`, oder eine
   neben der EXE; „Shop neu einlesen“ erzwingt das. Ohne Internet wird mit dem letzten Stand gesucht.
 - **Bewertung:** passt genau (≤ Wunsch +20 %, wie Konfigurator) · passt (größer) · n× parallel (nur Serien mit
   Parallelschaltung/Master-Slave laut Shop, bis zur dort genannten Gerätezahl) · n× in Reihe · knapp darunter (−10 %).
-  Leistungsbedarf = angegebene Leistung, nur ohne Angabe U × I (Autoranging). AC-Festspannungen müssen ±10 % passen (400 V passt nicht zu 230 V).
+  Leistung zählt nur, wenn angegeben. Ohne Angabe ist U × I keine Pflicht: Reichen U und I einzeln, aber P < U × I
+  (leistungsgeführter Ausgang/Autoranging, z. B. EA), erscheint das Gerät als „passt (Autoranging)“ auf der Stufe von
+  „größer“ – mit Hinweis, welcher Strom bei der gewünschten Spannung (und umgekehrt) tatsächlich geht. AC-Festspannungen müssen ±10 % passen (400 V passt nicht zu 230 V).
   „Last“ zeigt E-Lasten und bidirektionale Geräte; „Stromquelle/Netzgerät“ blendet reine Lasten aus.
 - **E-Lasten:** Spannung/Strom stehen nicht in der Shopliste, sondern in der Produktbeschreibung („Lastgleichspannung …“)
   bzw. in der Typbezeichnung (ELR 10080-510 → 80 V / 510 A).
@@ -126,5 +128,11 @@ z. B. `Stromquelle 0-30V 1kA 30kW`, `E-Last 500V 100A`, `230VAC 3kVA`, oder eine
   `Zahlungs-und-Lieferbedingungen_Weclapp.xlsx` (Empfehlung „Anlegen“) per API anlegen – Name „Nr. – Bezeichnung“ wie in
   den Importdateien, Zahlungsbedingung = `/termOfPayment` (Tage, Skonto), Lieferbedingung = `/shipmentMethod`;
   Vorschau → eine testweise → alle, vorhandene Namen werden übersprungen.
+- **Testversion 1.6.1.dev2 – Autoranging und Rückfrage:** Ohne Leistungsangabe bleiben leistungsgeführte Geräte
+  (EA, Autoranging) Treffer („passt (Autoranging)“, siehe Bewertung). Liegen sie vorne, erscheinen unten
+  „Rückfrage kopieren (DE/EN)“ (Kunde gefragt: U und I gleichzeitig nötig?) und „2 Varianten (DE/EN)“ (Angebotstext
+  A = Autoranging, B = volle Leistung U × I). Anfragen: Knopf/Rechtsklick „Rückfrage gestellt“ verschiebt die Mail nach
+  „Rückfrage Kunde“ (Einstellung, Standard `Posteingang/Anfragen/Rückfrage Kunde`; bei gemeinsamem Postfach im selben
+  Postfach); „Fehlende Ordner in Outlook anlegen“ legt ihn mit an.
 - **Gemeinsame Testfälle** mit dem Produktkonfigurator: `tests/gemeinsame-suchfaelle.json` (in beiden Repos identisch).
 - Eigene Releases mit Tag `produktsuche-v<Version>` (stören das Selbst-Update des Converters nicht).
