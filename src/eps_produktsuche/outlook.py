@@ -249,13 +249,15 @@ class Outlook:
 
 def benoetigte_ordner(einstellungen) -> list[str]:
     """Alle Ordner, die die eingestellte Struktur braucht: die Lese-Ordner, je Art das Erledigt-Ziel und bei
-    gemeinsamen Postfächern „In Bearbeitung“."""
+    gemeinsamen Postfächern „In Bearbeitung“, für Anfragen „Rückfrage Kunde“."""
     pfade = []
     for o in einstellungen.anfrageordner:
         pfade.append(o.pfad)
         pfade.append(unterordner(o.pfad, einstellungen.erledigt_fuer(o.typ)))
         if o.gemeinsam:
             pfade.append(unterordner(o.pfad, einstellungen.ordner_in_bearbeitung))
+        if o.typ != "bestellung" and getattr(einstellungen, "ordner_rueckfrage", ""):
+            pfade.append(einstellungen.rueckfrage_fuer(o))
     return list(dict.fromkeys(pfade))
 
 

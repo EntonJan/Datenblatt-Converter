@@ -48,6 +48,7 @@ class Einstellungen:
     ordner_erledigt: str = "Erledigt"              # Name = Unterordner des Ordners, mit „/“ = fester Ordner
     ordner_erledigt_bestellung: str = ""           # dasselbe für Bestellungen; leer = aus ordner_erledigt abgeleitet
     ordner_in_bearbeitung: str = "In Bearbeitung"
+    ordner_rueckfrage: str = "Posteingang/Anfragen/Rückfrage Kunde"   # Anfragen, bei denen wir auf den Kunden warten
     preisfrist_monate: int = 6                      # ab wann ein Einkaufspreis als zu alt gilt (Weclapp)
     interne_domains: list[str] = field(default_factory=lambda: ["eps-germany.de"])   # Weiterleitungen erkennen
     weclapp_adresse: str = ""                       # z. B. „eps.weclapp.com“; „demo“ = nachgebautes Weclapp
@@ -64,7 +65,8 @@ class Einstellungen:
             return Einstellungen()
         e = Einstellungen()
         for k in ("experimentell", "ordner_erledigt", "ordner_in_bearbeitung", "preisfrist_monate", "interne_domains",
-                  "weclapp_adresse", "datenquelle", "dunkelmodus", "ordner_erledigt_bestellung", "vorsortieren", "ordner_eingang"):
+                  "weclapp_adresse", "datenquelle", "dunkelmodus", "ordner_erledigt_bestellung", "vorsortieren", "ordner_eingang",
+                  "ordner_rueckfrage"):
             if k in d:
                 setattr(e, k, d[k])
         if isinstance(d.get("anfrageordner"), list):
@@ -88,6 +90,15 @@ class Einstellungen:
         if self.ordner_erledigt_bestellung:
             return self.ordner_erledigt_bestellung
         return _bestellpfad(self.ordner_erledigt) if "/" in self.ordner_erledigt else self.ordner_erledigt
+
+    def rueckfrage_fuer(self, o: "Anfrageordner") -> str:
+        """Ziel „Rückfrage Kunde“ für eine Mail aus Ordner o. Fester Pfad bei gemeinsamem Postfach: im selben Postfach."""
+        from .outlook import unterordner
+        ziel = unterordner(o.pfad, self.ordner_rueckfrage or "Rückfrage Kunde")
+        kopf = o.pfad.replace("\\", "/").split("/")[0]
+        if o.gemeinsam and "@" in kopf and "/" in (self.ordner_rueckfrage or "") and not ziel.startswith(kopf):
+            ziel = kopf + "/" + ziel
+        return ziel
 
     def speichern(self, pfad: Path) -> None:
         pfad = Path(pfad)

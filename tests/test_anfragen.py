@@ -374,10 +374,11 @@ def test_outlook_fehlende_ordner_anlegen():
     e = Einstellungen(ordner_erledigt="Posteingang/Anfragen/Erledigt")
     pfade = outlook.benoetigte_ordner(e)
     assert pfade == ["Posteingang/Anfragen/Automatisch", "Posteingang/Anfragen/Erledigt",
+                     "Posteingang/Anfragen/Rückfrage Kunde",
                      "Posteingang/Anfragen/Selbst prüfen", "Posteingang/Bestellungen/Automatisch",
                      "Posteingang/Bestellungen/Erledigt", "Posteingang/Bestellungen/Selbst prüfen"]
     ergebnis = dict(outlook.Outlook(namespace=ns).ordner_anlegen(pfade))
-    assert [p for p, st in ergebnis.items() if st == "angelegt"] == pfade[3:]
+    assert [p for p, st in ergebnis.items() if st == "angelegt"] == [pfade[2], *pfade[4:]]
     bestellungen = [k for k in ns.eingang._kinder if k.Name == "Bestellungen"]
     assert len(bestellungen) == 1 and sorted(k.Name for k in bestellungen[0]._kinder) == \
         ["Automatisch", "Erledigt", "Selbst prüfen"]
@@ -450,3 +451,14 @@ def test_artikelnummer_labels_deutsch_und_englisch():
 def test_normale_mail_mit_zwei_labels_ist_kein_formular():
     text = "Hallo,\nName: Max\nE-mail: max@firma-x.de\nwir brauchen 60V 100A.\n\nGrüße Max"
     assert K._formular(text) is None
+
+
+def test_rueckfrage_ordner():
+    """„Rückfrage Kunde“: fester Pfad im eigenen Postfach, bei gemeinsamem Postfach im selben Postfach."""
+    from eps_produktsuche.einstellungen import Anfrageordner, Einstellungen
+    e = Einstellungen()
+    assert e.rueckfrage_fuer(e.anfrageordner[0]) == "Posteingang/Anfragen/Rückfrage Kunde"
+    sales = Anfrageordner("sales@eps-germany.de/Posteingang/Anfragen/Automatisch", "automatisch", gemeinsam=True)
+    assert e.rueckfrage_fuer(sales) == "sales@eps-germany.de/Posteingang/Anfragen/Rückfrage Kunde"
+    e.ordner_rueckfrage = "Rückfrage Kunde"                       # nur Name = Unterordner
+    assert e.rueckfrage_fuer(sales) == "sales@eps-germany.de/Posteingang/Anfragen/Automatisch/Rückfrage Kunde"

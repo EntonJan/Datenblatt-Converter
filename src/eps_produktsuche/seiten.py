@@ -488,6 +488,7 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
         self.erledigt = tk.StringVar()
         self.erledigt_b = tk.StringVar()
         self.bearbeitung = tk.StringVar()
+        self.rueckfrage = tk.StringVar()
         self.domains = tk.StringVar()
         ok = ctk.CTkFrame(g, fg_color="transparent")
         ok.pack(fill="x", padx=18, pady=(8, 2))
@@ -510,6 +511,8 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
                     TH.eingabe(g, textvariable=self.erledigt_b, width=300))
         self._zeile(g, "„In Bearbeitung“", "für gemeinsame Postfächer (Name oder Pfad)",
                     TH.eingabe(g, textvariable=self.bearbeitung, width=300))
+        self._zeile(g, "„Rückfrage Kunde“", "Anfragen, bei denen wir auf eine Antwort warten (Name oder Pfad)",
+                    TH.eingabe(g, textvariable=self.rueckfrage, width=300))
         self._zeile(g, "Eigene Domains", "Mails von dort = Weiterleitung, der Kunde steht darunter",
                     TH.eingabe(g, textvariable=self.domains, width=300))
         # Weclapp
@@ -525,6 +528,9 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
         self._zeile(g, "Technische Werte", "eps_-Werte aus Weclapp-eps-Werte.csv in die Artikel schreiben – erst Vorschau, "
                                            "dann Einzeltest; geschrieben wird nur nach Klick",
                     TH.knopf(g, "Werte schreiben …", self.werte_schreiben, height=32))
+        self._zeile(g, "Bedingungen", "Zahlungs- und Lieferbedingungen aus Zahlungs-und-Lieferbedingungen_Weclapp.xlsx "
+                                      "anlegen – Vorschau, Test, dann alle",
+                    TH.knopf(g, "Bedingungen anlegen …", self.bedingungen_anlegen, height=32))
         self.weclapp_status = TH.text(g, "", 12, farbe=TH.GRAU, anchor="w", justify="left", wraplength=560)
         self.weclapp_status.pack(fill="x", padx=18, pady=(0, 14))
 
@@ -595,6 +601,7 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
         self.erledigt.set(e.ordner_erledigt)
         self.erledigt_b.set(e.erledigt_fuer("bestellung"))
         self.bearbeitung.set(e.ordner_in_bearbeitung)
+        self.rueckfrage.set(e.ordner_rueckfrage)
         self.domains.set(", ".join(e.interne_domains))
         self.weclapp.set(e.weclapp_adresse)
         self.gespeichert.configure(text="")
@@ -646,6 +653,16 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
             messagebox.showinfo("Weclapp", "Erst die Weclapp-Adresse eintragen.", parent=self)
             return
         WerteDialog(self.app, e)
+
+    def bedingungen_anlegen(self):
+        """Dialog: Zahlungs-/Lieferbedingungen in Weclapp anlegen – Vorschau, Test, alle (nur nach Klick)."""
+        from .einstellungen import Einstellungen
+        from .weclapp_bedingungen_dialog import BedingungenDialog
+        e = Einstellungen(weclapp_adresse=self.weclapp.get().strip())
+        if not e.weclapp_adresse:
+            messagebox.showinfo("Weclapp", "Erst die Weclapp-Adresse eintragen.", parent=self)
+            return
+        BedingungenDialog(self.app, e)
 
     def diagnose_speichern(self):
         """Weclapp-Rohdaten (Zusatzfelder, letzte Artikel) als JSON speichern – nur lesen, ohne Token in der Datei."""
@@ -710,6 +727,7 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
         e.ordner_erledigt = self.erledigt.get().strip() or "Erledigt"
         e.ordner_erledigt_bestellung = self.erledigt_b.get().strip()
         e.ordner_in_bearbeitung = self.bearbeitung.get().strip() or "In Bearbeitung"
+        e.ordner_rueckfrage = self.rueckfrage.get().strip() or "Posteingang/Anfragen/Rückfrage Kunde"
         return e
 
     def ordner_anlegen(self):
@@ -763,6 +781,7 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
         e.interne_domains = [d.strip().lower().lstrip("@") for d in self.domains.get().replace(";", ",").split(",")
                              if d.strip()] or ["eps-germany.de"]
         e.ordner_in_bearbeitung = self.bearbeitung.get().strip() or "In Bearbeitung"
+        e.ordner_rueckfrage = self.rueckfrage.get().strip() or "Posteingang/Anfragen/Rückfrage Kunde"
         try:
             e.preisfrist_monate = max(1, int(self.frist.get()))
         except ValueError:

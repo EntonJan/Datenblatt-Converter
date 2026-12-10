@@ -42,7 +42,8 @@ LINK = ("#35528C", "#7CC8E4")
 TEST = ("#B26A00", "#FFD54F")
 
 # Bewertungsfarben in Tabellen: (hell, dunkel)
-BEWERTUNG = {Q.PASST: ("#2E7D32", "#7BD88F"), Q.GROESSER: ("#1B4F72", "#8FB4F0"), Q.PARALLEL: ("#8E5A00", "#F2C46D"),
+BEWERTUNG = {Q.PASST: ("#2E7D32", "#7BD88F"), Q.GROESSER: ("#1B4F72", "#8FB4F0"),
+             Q.LEISTUNGSBEGRENZT: ("#1B4F72", "#8FB4F0"), Q.PARALLEL: ("#8E5A00", "#F2C46D"),
              Q.REIHE: ("#8E5A00", "#F2C46D"), Q.KNAPP_DARUNTER: ("#8A8F98", "#7D889A")}
 
 
