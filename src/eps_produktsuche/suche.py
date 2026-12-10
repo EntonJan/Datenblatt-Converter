@@ -23,7 +23,8 @@ AC_TOLERANZ = 0.10
 UEBERDIMENSIONIERT = 3.0
 
 PASST, GROESSER, PARALLEL, REIHE, KNAPP_DARUNTER = "passt genau", "passt (größer)", "parallel", "in Reihe", "knapp darunter"
-REIHENFOLGE = {PASST: 0, GROESSER: 1, PARALLEL: 2, REIHE: 3, KNAPP_DARUNTER: 4}
+LEISTUNGSBEGRENZT = "passt (Autoranging)"     # U und I reichen einzeln, P < U × I (leistungsgeführter Ausgang)
+REIHENFOLGE = {PASST: 0, GROESSER: 1, LEISTUNGSBEGRENZT: 1, PARALLEL: 2, REIHE: 3, KNAPP_DARUNTER: 4}
 
 _PRAEFIX = {"k": 1e3, "K": 1e3, "M": 1e6, "m": 1e-3}
 _TOKEN = re.compile(r"(?<![\w.,])(\d+(?:[.,]\d+)?)\s*(?:(?:-|–|bis|\.\.\.?|…)\s*(\d+(?:[.,]\d+)?)\s*)?([kKMm]?)"
@@ -323,7 +324,7 @@ def _bewerten_werte(g: Geraet, a: Anfrage) -> Treffer | None:
             res["U"] = fu * (n if kat == REIHE else 1)
         if fi is not None:
             res["I"] = fi * (n if kat == PARALLEL else 1)
-        if fp is not None:
+        if fp is not None and kat != LEISTUNGSBEGRENZT:      # P war nicht gefordert – nicht in die Reihung
             res["P"] = fp * n
         gross = [f"{name} {res[k]:.0f}×" for k, name in (("U", "Spannung"), ("I", "Strom"), ("P", "Leistung"))
                  if res.get(k) and res[k] >= UEBERDIMENSIONIERT]
@@ -342,6 +343,14 @@ def _bewerten_werte(g: Geraet, a: Anfrage) -> Treffer | None:
         genau = all(x is None or w is None or w <= obergrenze(x) + 1e-9
                     for x, w in ((None if ac_fest else u, g.umax), (i, g.imax), (p, g.pmax)))
         return treffer(PASST if genau else GROESSER)
+    # Ohne Leistungsangabe ist U × I nur eine Annahme: Viele Geräte (z. B. EA) haben einen leistungsgeführten
+    # Ausgang (Autoranging) und liefern U_max und I_max nicht gleichzeitig. Reichen U und I einzeln, ist das Gerät
+    # ein Treffer – mit Hinweis, was beim gewünschten Arbeitspunkt tatsächlich geht.
+    if not a.leistung and u and i and fp is not None and fp < 1 and (fu is None or fu >= 1) and fi >= 1:
+        i_bei_u, u_bei_i = min(g.imax, g.pmax / u), min(g.umax, g.pmax / i)
+        return treffer(LEISTUNGSBEGRENZT, hinweis=(
+            f"Autoranging, max. {zahl_text(g.pmax, 'W')}: bei {zahl_text(u, 'V')} max. {zahl_text(round(i_bei_u, 1), 'A')}, "
+            f"bei {zahl_text(i, 'A')} max. {zahl_text(round(u_bei_i, 1), 'V')} – U und I nicht gleichzeitig voll"))
     grenze = min(g.parallel_max or MAX_GERAETE, 64)
     if (fu is None or fu >= 1) and g.parallel:
         n = math.ceil(max(1 / f for f in (fi, fp) if f is not None) - 1e-9)
@@ -389,29 +398,111 @@ def textsuche(geraete: list[Geraet], text: str) -> list[Geraet]:
 
 # ------------------------------------------------------------------------ Empfehlungstext
 
+def _empfehlungszeile(t: Treffer, en: bool, a: Anfrage | None = None) -> str:
+    g = t.g
+    werte = " / ".join(x for x in (g.spannung, g.strom, g.leistung) if x)
+    z = f"• {g.name} ({'order no.' if en else 'Best.-Nr.'} {g.bestellnummer})" + (f": {werte}" if werte else "")
+    if t.kategorie in (PARALLEL, REIHE):
+        art = ("in parallel" if t.kategorie == PARALLEL else "in series") if en else \
+              ("parallel" if t.kategorie == PARALLEL else "in Reihe")
+        z += f" – {t.anzahl} {'units' if en else 'Geräte'} {art}"
+        ges = []
+        if t.kategorie == REIHE and g.umax:
+            ges.append(zahl_text(g.umax * t.anzahl, "V"))
+        if t.kategorie == PARALLEL and g.imax:
+            ges.append(zahl_text(g.imax * t.anzahl, "A"))
+        if g.pmax:
+            ges.append(zahl_text(g.pmax * t.anzahl, "W"))
+        if ges:
+            z += f" ({'total' if en else 'gesamt'} {', '.join(ges)})"
+    if t.kategorie == LEISTUNGSBEGRENZT and a and a.spannung and a.strom and g.pmax:
+        i_u, u_i = _arbeitspunkte(g, a)
+        z += (f"\n  {zahl_text(a.spannung, 'V')} at up to {zahl_text(i_u, 'A')} or {zahl_text(a.strom, 'A')} at up to "
+              f"{zahl_text(u_i, 'V')} (max. {zahl_text(g.pmax, 'W')}, not both at the same time)" if en else
+              f"\n  {zahl_text(a.spannung, 'V')} bei bis zu {zahl_text(i_u, 'A')} oder {zahl_text(a.strom, 'A')} bei bis zu "
+              f"{zahl_text(u_i, 'V')} (max. {zahl_text(g.pmax, 'W')}, nicht beides gleichzeitig)")
+    if g.pdf_url:
+        z += f"\n  {'Datasheet' if en else 'Datenblatt'}: {g.pdf_url}"
+    return z
+
+
+def _arbeitspunkte(g: Geraet, a: Anfrage) -> tuple[float, float]:
+    """(Strom bei der gewünschten Spannung, Spannung beim gewünschten Strom) eines leistungsbegrenzten Geräts."""
+    return round(min(g.imax, g.pmax / a.spannung), 1), round(min(g.umax, g.pmax / a.strom), 1)
+
+
+# ---------------------------------------------------------------- Rückfrage bei Autoranging (v1.6.1)
+def rueckfrage_noetig(treffer: list[Treffer], a: Anfrage) -> bool:
+    """Leistung nicht angegeben, U und I schon, und unter den besten Treffern sind Autoranging-Geräte: Ob der Kunde
+    U und I gleichzeitig braucht, entscheidet über Gerät und Preis – nachfragen oder zwei Varianten anbieten."""
+    if a.leistung or not (a.spannung and a.strom):
+        return False
+    gute = [t for t in treffer if t.kategorie != KNAPP_DARUNTER][:5]
+    return any(t.kategorie == LEISTUNGSBEGRENZT for t in gute)
+
+
+def varianten_waehlen(treffer: list[Treffer]) -> tuple[Treffer | None, Treffer | None]:
+    """(bestes Autoranging-Gerät, bestes Gerät mit voller Leistung U × I – einzeln, sonst als Mehrgeräte-Lösung)."""
+    a_t = next((t for t in treffer if t.kategorie == LEISTUNGSBEGRENZT), None)
+    b_t = next((t for t in treffer if t.kategorie in (PASST, GROESSER)), None) or \
+        next((t for t in treffer if t.kategorie in (PARALLEL, REIHE)), None)
+    return a_t, b_t
+
+
+def rueckfrage(treffer: list[Treffer], a: Anfrage, sprache: str = "de") -> str:
+    """Kurze Rückfrage an den Kunden: U und I gleichzeitig nötig oder reicht ein leistungsbegrenztes Gerät?"""
+    en = sprache == "en"
+    a_t, _ = varianten_waehlen(treffer)
+    u, i = zahl_text(a.spannung, "V"), zahl_text(a.strom, "A")
+    p_voll = zahl_text(a.spannung * a.strom, "W")
+    if en:
+        text = (f"Thank you for your inquiry. To offer you the most suitable and cost-effective unit, one short question:\n"
+                f"Do you need {u} and {i} at the same time, i.e. a power of {p_voll}?")
+    else:
+        text = (f"vielen Dank für Ihre Anfrage. Damit wir Ihnen das passende und wirtschaftlichste Gerät anbieten können, "
+                f"eine kurze Rückfrage:\nBenötigen Sie {u} und {i} gleichzeitig, also eine Leistung von {p_voll}?")
+    if a_t and a_t.g.pmax:
+        i_u, u_i = _arbeitspunkte(a_t.g, a)
+        p = zahl_text(a_t.g.pmax, "W")
+        text += (f"\nOr is a unit with a flexible output (autoranging) and {p} sufficient? It delivers, for example, "
+                 f"{i} at up to {zahl_text(u_i, 'V')} or {u} at up to {zahl_text(i_u, 'A')}." if en else
+                 f"\nOder genügt ein Gerät mit flexiblem Ausgang (Autoranging) und {p}? Es liefert z. B. {i} bei bis zu "
+                 f"{zahl_text(u_i, 'V')} oder {u} bei bis zu {zahl_text(i_u, 'A')}.")
+    text += ("\nUnits with autoranging are usually more compact and less expensive than units with the full power "
+             "U × I. If you know the maximum power of your device under test, please let us know." if en else
+             "\nGeräte mit Autoranging sind in der Regel kompakter und günstiger als Geräte mit voller Leistung U × I. "
+             "Wenn Sie die maximale Leistung Ihres Prüflings kennen, nennen Sie sie uns gern.")
+    return text
+
+
+def varianten(treffer: list[Treffer], a: Anfrage, sprache: str = "de") -> str:
+    """Angebotstext mit zwei Varianten: A = Autoranging (wirtschaftlich), B = volle Leistung U × I gleichzeitig."""
+    en = sprache == "en"
+    a_t, b_t = varianten_waehlen(treffer)
+    bedarf = ", ".join(zahl_text(x, e) for x, e in ((a.spannung, "V"), (a.strom, "A")) if x)
+    teile = [f"For your requirement ({bedarf}) we can offer two options:" if en
+             else f"Für Ihre Anforderung ({bedarf}) bieten wir Ihnen zwei Varianten an:"]
+    if a_t:
+        teile.append(("Option A – flexible output (autoranging), cost-effective:" if en
+                      else "Variante A – flexibler Ausgang (Autoranging), wirtschaftlich:") + "\n" +
+                     _empfehlungszeile(a_t, en, a))
+    if b_t:
+        voll = zahl_text(a.spannung * a.strom, "W") if a.spannung and a.strom else ""
+        teile.append((f"Option B – full power, {zahl_text(a.spannung, 'V')} and {zahl_text(a.strom, 'A')} at the same time"
+                      f" ({voll}):" if en else
+                      f"Variante B – volle Leistung, {zahl_text(a.spannung, 'V')} und {zahl_text(a.strom, 'A')} gleichzeitig"
+                      f" ({voll}):") + "\n" + _empfehlungszeile(b_t, en, a))
+    elif a_t:
+        teile.append("A unit with the full power U × I is available on request." if en
+                     else "Ein Gerät mit voller Leistung U × I bieten wir Ihnen gern auf Anfrage an.")
+    teile.append("We will be happy to advise you which option suits your device under test." if en
+                 else "Gern beraten wir Sie, welche Variante zu Ihrem Prüfling passt.")
+    return "\n\n".join(teile)
+
+
 def empfehlung(treffer: list[Treffer], a: Anfrage, sprache: str = "de", alternative_zu: str = "") -> str:
     en = sprache == "en"
-    zeilen = []
-    for t in treffer:
-        g = t.g
-        werte = " / ".join(x for x in (g.spannung, g.strom, g.leistung) if x)
-        z = f"• {g.name} ({'order no.' if en else 'Best.-Nr.'} {g.bestellnummer})" + (f": {werte}" if werte else "")
-        if t.kategorie in (PARALLEL, REIHE):
-            art = ("in parallel" if t.kategorie == PARALLEL else "in series") if en else \
-                  ("parallel" if t.kategorie == PARALLEL else "in Reihe")
-            z += f" – {t.anzahl} {'units' if en else 'Geräte'} {art}"
-            ges = []
-            if t.kategorie == REIHE and g.umax:
-                ges.append(zahl_text(g.umax * t.anzahl, "V"))
-            if t.kategorie == PARALLEL and g.imax:
-                ges.append(zahl_text(g.imax * t.anzahl, "A"))
-            if g.pmax:
-                ges.append(zahl_text(g.pmax * t.anzahl, "W"))
-            if ges:
-                z += f" ({'total' if en else 'gesamt'} {', '.join(ges)})"
-        if g.pdf_url:
-            z += f"\n  {'Datasheet' if en else 'Datenblatt'}: {g.pdf_url}"
-        zeilen.append(z)
+    zeilen = [_empfehlungszeile(t, en, a) for t in treffer]
     bedarf = ", ".join(zahl_text(x, e) for x, e in ((a.spannung, "V"), (a.strom, "A"), (a.leistung_bedarf, "W")) if x)
     if alternative_zu:
         werte = "" if re.search(r"\d\s*V\b", alternative_zu) or not bedarf else f" ({bedarf})"

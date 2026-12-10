@@ -270,6 +270,40 @@ def test_angegebene_leistung_gilt_autoranging():
     assert Q.anfrage_lesen("Ladegeräte 230VAC 1kW").geraetetyp == "Ladegeräte"
 
 
+def test_ohne_leistung_autoranging_nicht_ausschliessen():
+    """Ohne Leistungsangabe ist U × I nur eine Annahme – leistungsgeführte Geräte (EA, Autoranging) bleiben Treffer."""
+    g = Geraet(bestellnummer="X1", name="E/PSI 10080-1000 4U", serie="E/PSI 10000", geraetetyp="AC/DC",
+               umin=0, umax=80, imax=1000, pmax=30000)
+    t = Q.suchen([g], Q.anfrage_lesen("Netzgerät 80V 1000A"))
+    assert t and t[0].kategorie == Q.LEISTUNGSBEGRENZT
+    assert "bei 80 V max. 375 A" in t[0].hinweis and "bei 1000 A max. 30 V" in t[0].hinweis
+    assert not Q.suchen([g], Q.anfrage_lesen("Netzgerät 80V 1000A 80kW"))      # angegebene Leistung gilt weiter
+    gross = Geraet(bestellnummer="X2", name="groß", serie="Y", geraetetyp="AC/DC", umin=0, umax=1500, imax=1000, pmax=650000)
+    # gleiche Stufe wie „größer“; das passende Autoranging-Gerät steht vor dem stark überdimensionierten
+    assert [x.g.bestellnummer for x in Q.suchen([gross, g], Q.anfrage_lesen("Netzgerät 80V 1000A"))] == ["X1", "X2"]
+
+
+def test_rueckfrage_und_varianten():
+    ea = Geraet(bestellnummer="200301", name="E/PSB 10080-1000 4U", serie="E/PSB 10000", geraetetyp="AC/DC",
+                spannung="0-80 V", strom="0-1000 A", leistung="30 kW", umin=0, umax=80, imax=1000, pmax=30000)
+    hc = Geraet(bestellnummer="201999", name="EPS/HC 50080-1000", serie="EPS/HC", geraetetyp="AC/DC",
+                umin=0, umax=80, imax=1000, pmax=80000)
+    a = Q.anfrage_lesen("Netzgerät 0-80V 0-1000A")
+    tr = Q.suchen([ea, hc], a)
+    assert Q.rueckfrage_noetig(tr, a)
+    assert not Q.rueckfrage_noetig(Q.suchen([ea, hc], Q.anfrage_lesen("80V 1000A 30kW")), Q.anfrage_lesen("80V 1000A 30kW"))
+    assert not Q.rueckfrage_noetig(Q.suchen([hc], a), a)        # nur Geräte mit voller Leistung → keine Rückfrage
+    r = Q.rueckfrage(tr, a)
+    assert "80 V und 1000 A gleichzeitig" in r and "80 kW" in r and "1000 A bei bis zu 30 V" in r and "80 V bei bis zu 375 A" in r
+    assert "at the same time" in Q.rueckfrage(tr, a, "en")
+    v = Q.varianten(tr, a)
+    assert "Variante A" in v and "200301" in v and "Variante B" in v and "201999" in v
+    assert "nicht beides gleichzeitig" in v
+    nur_a = Q.varianten(Q.suchen([ea], a), a)
+    assert "Variante B" not in nur_a and "auf Anfrage" in nur_a
+    assert "nicht beides gleichzeitig" in Q.empfehlung(Q.suchen([ea], a), a)    # auch in der normalen Empfehlung
+
+
 def test_hilfsfunktionen_datenblatt():
     from eps_produktsuche import datenblatt as D
     assert D._tausender("max. 10.000 A bzw. 2 x 5000 A") == "max. 10000 A bzw. 2 x 5000 A"
@@ -374,7 +408,7 @@ def test_typ_aus_text():
 
 # ---------------------------------------------------------------- gemeinsame Suchfälle (auch im Produktkonfigurator)
 _FAELLE = json.loads((Path(__file__).with_name("gemeinsame-suchfaelle.json")).read_text(encoding="utf-8"))
-_KAT = {Q.PASST: "exact", Q.GROESSER: "larger", Q.PARALLEL: "parallel", Q.REIHE: "series", Q.KNAPP_DARUNTER: "slightly_below"}
+_KAT = {Q.PASST: "exact", Q.GROESSER: "larger", Q.LEISTUNGSBEGRENZT: "autoranging", Q.PARALLEL: "parallel", Q.REIHE: "series", Q.KNAPP_DARUNTER: "slightly_below"}
 
 
 def _gemeinsame_geraete():

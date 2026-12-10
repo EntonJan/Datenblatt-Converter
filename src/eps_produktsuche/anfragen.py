@@ -220,6 +220,8 @@ class AnfragenSeite(ctk.CTkFrame):
         self.knopf_bearbeitung.pack(side="left", padx=(8, 0))
         self.knopf_erledigt = TH.knopf(unten, "Erledigt", self.erledigt)
         self.knopf_erledigt.pack(side="left", padx=(8, 0))
+        self.knopf_rueckfrage = TH.knopf(unten, "Rückfrage gestellt", self.rueckfrage_ablegen)
+        self.knopf_rueckfrage.pack(side="left", padx=(8, 0))
         self.knopf_art = TH.knopf(unten, "Ist eine Bestellung", self.art_wechseln)
         self.knopf_art.pack(side="left", padx=(8, 0))
 
@@ -450,6 +452,7 @@ class AnfragenSeite(ctk.CTkFrame):
         for e in self.entries.values():
             e.configure(fg_color=TH.EINGABE)
         self.knopf_erledigt.configure(state="disabled")
+        self.knopf_rueckfrage.configure(state="disabled")
         self.knopf_bearbeitung.configure(state="disabled")
         self.knopf_art.configure(state="disabled", text="Ist eine Bestellung", fg_color=TH.FLAECHE,
                                  text_color=TH.TEXT)
@@ -524,6 +527,7 @@ class AnfragenSeite(ctk.CTkFrame):
             self.unsicher.configure(text=hinweis, fg_color=TH.GELB, text_color=TH.GELB_TEXT)
         self.herkunft.pack(side="left", padx=10)
         self.knopf_erledigt.configure(state="normal" if o else "disabled")
+        self.knopf_rueckfrage.configure(state="normal" if o and o.typ != "bestellung" else "disabled")
         if o:
             ziel = "Anfrage" if o.typ == "bestellung" else "Bestellung"
             self.knopf_art.configure(state="normal", text=f"Ist eine {ziel} → verschieben",
@@ -572,6 +576,8 @@ class AnfragenSeite(ctk.CTkFrame):
         m.add_command(label="Nach „In Bearbeitung“", command=self.in_bearbeitung,
                       state="normal" if o and not getattr(self.mails[i], "_in_bearbeitung", False) else "disabled")
         m.add_command(label="Erledigt", command=self.erledigt, state="normal" if o else "disabled")
+        m.add_command(label="Rückfrage gestellt → „Rückfrage Kunde“", command=self.rueckfrage_ablegen,
+                      state="normal" if o and o.typ != "bestellung" else "disabled")
         if o:
             m.add_command(label=f"Ist eine {'Anfrage' if o.typ == 'bestellung' else 'Bestellung'} → verschieben",
                           command=self.art_wechseln)
@@ -661,3 +667,35 @@ class AnfragenSeite(ctk.CTkFrame):
                 self.tv.selection_set(rest[0])
 
         self._im_hintergrund(arbeit, fertig, "Verschiebe nach „Erledigt“ …")
+
+    def rueckfrage_ablegen(self):
+        """Wir warten auf den Kunden (z. B. Rückfrage Leistung/Autoranging): Mail nach „Rückfrage Kunde“ verschieben."""
+        if self.aktuell is None:
+            return
+        i = self.aktuell
+        o = self.ordner_von.get(i)
+        if not o or o.typ == "bestellung":
+            return
+        self._formular_lesen()
+        m = self.mails[i]
+        ziel = self.app.einstellungen.rueckfrage_fuer(o)
+
+        def arbeit():
+            with outlook.Outlook() as ol:
+                return ol.verschieben(m.quelle, ziel)
+
+        def fertig(_, fehler):
+            if fehler:
+                messagebox.showerror("Anfragen", f"Verschieben fehlgeschlagen:\n{fehler}\n\nFehlt der Ordner? Einstellungen → "
+                                                 "„Fehlende Ordner in Outlook anlegen“.", parent=self)
+                return
+            self.tv.delete(str(i))
+            self.aktuell = None
+            self.app.anfragen_anzahl(len(self.tv.get_children()))
+            self._leeren()
+            self.status.configure(text=f"Nach „{ziel}“ verschoben – wir warten auf den Kunden.")
+            rest = self.tv.get_children()
+            if rest:
+                self.tv.selection_set(rest[0])
+
+        self._im_hintergrund(arbeit, fertig, "Verschiebe nach „Rückfrage Kunde“ …")
