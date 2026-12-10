@@ -672,6 +672,10 @@ class App(ctk.CTk):
         TH.text(self.liste_kopf, "max. parallel/in Reihe", 12, farbe=TH.GRAU).pack(side="right", padx=(16, 6))
         self.knapp = tk.BooleanVar(value=True)
         TH.schalter(self.liste_kopf, "knapp darunter (−10 %)", self.knapp, self.suchen).pack(side="right", padx=(16, 0))
+        # an: Geräte mit leistungsgeführtem Ausgang (U und I nicht gleichzeitig voll) zählen ohne Leistungsangabe mit;
+        # aus: P = U × I ist Pflicht – wie „Spannung und Strom gleichzeitig“ im Anfragetext
+        self.autoranging = tk.BooleanVar(value=True)
+        TH.schalter(self.liste_kopf, "Autoranging zulassen", self.autoranging, self.suchen).pack(side="right", padx=(16, 0))
         self.gruppieren = tk.BooleanVar(value=True)
         TH.schalter(self.liste_kopf, "nach Serie gruppieren", self.gruppieren, self.suchen).pack(side="right")
 
@@ -932,6 +936,8 @@ class App(ctk.CTk):
             a.geraetetyp, a.last = "", False
         elif wahl != "automatisch":
             a.geraetetyp, a.last = wahl, wahl == shop.LAST
+        if not self.autoranging.get():
+            Q.gleichzeitig_setzen(a)
         return a
 
     def _erkannt_zeigen(self, text: str = "", chips: list[str] | None = None):

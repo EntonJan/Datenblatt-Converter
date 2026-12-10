@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .shop import Geraet, LAST, AC_AUSGANG
 
@@ -79,6 +79,7 @@ class Anfrage:
     frequenzen: list[float] = field(default_factory=list)
     eingang: float | None = None # DC-Eingangsspannung (Wechselrichter, DC/DC), z. B. „Eingang 125VDC“
     phasen: int | None = None    # 3 = dreiphasiger Ausgang gefordert („3-phasig“, „3ph“, „Drehstrom“)
+    gleichzeitig: bool = False   # U und I gleichzeitig nötig (kein Autoranging) – Text oder Schalter (v1.6.2)
 
     @property
     def leistung_bedarf(self) -> float | None:
@@ -148,7 +149,8 @@ def anfrage_lesen(text: str) -> Anfrage:
     if a.leistung is not None:
         a.erkannt.append(f"P = {zahl_text(a.leistung, 'W')}")
     elif a.spannung and a.strom:
-        a.erkannt.append(f"P offen (U × I = {zahl_text(a.spannung * a.strom, 'W')})")
+        a.erkannt.append(f"P = U × I = {zahl_text(a.spannung * a.strom, 'W')} (gleichzeitig)" if a.gleichzeitig
+                         else f"P offen (U × I = {zahl_text(a.spannung * a.strom, 'W')})")
     if a.ausgang and not a.geraetetyp:
         a.erkannt.append(f"{a.ausgang}-Ausgang")
     if a.geraetetyp:
@@ -174,6 +176,29 @@ BAUFORMEN = [(r"19\s*(?:\"|”|“|''|zoll|inch|-zoll)|\brack\b|einschub|\b\d\s*
              (r"einbau|built-?in|chassis", "Einbau/Built-in"), (r"hutschiene|din.?rail", "DIN Rail"), (r"\btower\b", "Tower")]
 
 
+# „U und I gleichzeitig“ – bewusst eng gefasst: ein „gleichzeitig“ irgendwo in einer Kundenmail reicht nicht.
+_GLEICHZEITIG = re.compile(
+    r"(?:spannung|\bu|strom|\bi)\s*(?:und|&|/|\+)\s*(?:strom|\bi|spannung|\bu)\b\s*(?:[^\s,.;:]+\s+){0,2}gleichzeitig"
+    r"|gleichzeitig\s+(?:[^\s,.;:]+\s+){0,2}(?:spannung|\bu|strom|\bi)\s*(?:und|&|/|\+)\s*(?:strom|\bi|spannung|\bu)\b"
+    r"|(?:voltage|current)\s+and\s+(?:current|voltage)\s+(?:[^\s,.;:]+\s+){0,2}(?:at the same time|simultaneously)"
+    r"|simultaneous(?:ly)?\s+(?:full\s+)?(?:voltage|current)\s+and\s+(?:current|voltage)"
+    r"|\d\s*[mk]?(?:v|a)\b\s*(?:und|&|/|\+|and)\s*(?:\d+(?:[.,]\d+)?\s*[-–]\s*)?\d+(?:[.,]\d+)?\s*[mk]?(?:a|v)\b\s*"
+    r"(?:[^\s,.;:]+\s+){0,2}"
+    r"(?:gleichzeitig|at the same time|simultaneously)"
+    r"|\b(?:kein|keine|ohne|no|without)\s+auto-?ranging")
+
+
+def _gleichzeitig(tl: str) -> bool:
+    """Treffer von _GLEICHZEITIG, aber nicht verneint („nicht gleichzeitig“) und nicht als Wahl („mit oder ohne
+    Autoranging“). Gleiche Logik wie simultaneousIn() im Konfigurator."""
+    for m in _GLEICHZEITIG.finditer(tl):
+        vor = tl[max(0, m.start() - 12):m.start()]
+        if re.search(r"\b(?:nicht|not)\b", m.group(0)) or re.search(r"\b(?:nicht|not|oder|or)\s+$", vor):
+            continue
+        return True
+    return False
+
+
 def merkmale_lesen(a: Anfrage, tl: str) -> None:
     """Zusatzkriterien aus dem Anfragetext: Bauform, bidirektional, Rückspeisung, Wasserkühlung, Frequenz."""
     for muster, bauform in BAUFORMEN:
@@ -183,6 +208,7 @@ def merkmale_lesen(a: Anfrage, tl: str) -> None:
     a.bidirektional = bool(re.search(r"bi-?direktional|bidirectional", tl))
     a.rueckspeisung = bool(re.search(r"rückspeis|ruckspeis|regenerativ|regenerative|energy recovery", tl))
     a.wasser = bool(re.search(r"wassergek(ü|ue)hlt|wasserk(ü|ue)hlung|water.?cool|\bwc\b", tl))
+    a.gleichzeitig = _gleichzeitig(tl)
     a.frequenzen = sorted({float(x.replace(",", ".")) for x in re.findall(r"(\d+(?:[.,]\d+)?)\s*hz\b", tl)})
     # Gilt nur für AC-Ausgänge. Bei Netzgeräten (DC-Ausgang) meint „Drehstrom“ den Netzanschluss – der wird nicht
     # geprüft und legt die Suche auch nicht auf AC-Ausgang fest.
@@ -348,7 +374,7 @@ def _bewerten_werte(g: Geraet, a: Anfrage) -> Treffer | None:
     # Ausgang (Autoranging) und liefern U_max und I_max nicht gleichzeitig. Reichen U und I einzeln, ist das Gerät
     # ein Treffer – mit Hinweis, was beim gewünschten Arbeitspunkt tatsächlich geht.
     # Nur DC: AC-Quellen haben feste Stufen bzw. VA – dort bleibt U × I der Bedarf.
-    if not a.leistung and not g.ac and u and i and fp is not None and fp < 1 and (fu is None or fu >= 1) and fi >= 1:
+    if not a.leistung and not a.gleichzeitig and not g.ac and u and i and fp is not None and fp < 1 and (fu is None or fu >= 1) and fi >= 1:
         i_bei_u, u_bei_i = _arbeitspunkte(g, a)
         t = treffer(LEISTUNGSBEGRENZT, hinweis=(
             f"Autoranging, max. {zahl_text(g.pmax, 'W')}: bei {zahl_text(u, 'V')} max. {zahl_text(i_bei_u, 'A')}, "
@@ -370,7 +396,20 @@ def _bewerten_werte(g: Geraet, a: Anfrage) -> Treffer | None:
     return None
 
 
-def suchen(geraete: list[Geraet], a: Anfrage, knapp_zeigen: bool = True, max_parallel: int | None = None) -> list[Treffer]:
+def gleichzeitig_setzen(a: Anfrage) -> Anfrage:
+    """U und I gleichzeitig verlangen (Schalter „Autoranging zulassen“ aus) – inkl. Anzeige-Chip."""
+    if not a.gleichzeitig:
+        a.gleichzeitig = True
+        a.erkannt = [f"P = U × I = {zahl_text(a.spannung * a.strom, 'W')} (gleichzeitig)" if c.startswith("P offen") else c
+                     for c in a.erkannt]
+    return a
+
+
+def suchen(geraete: list[Geraet], a: Anfrage, knapp_zeigen: bool = True, max_parallel: int | None = None,
+           autoranging: bool = True) -> list[Treffer]:
+    """autoranging=False (Schalter aus) wirkt wie „U und I gleichzeitig“ im Text: P = U × I ist Pflicht."""
+    if not autoranging and not a.gleichzeitig:
+        a = replace(a, gleichzeitig=True)
     out = []
     for g in geraete:
         t = bewerten(g, a)
@@ -440,7 +479,7 @@ def _arbeitspunkte(g: Geraet, a: Anfrage) -> tuple[float, float]:
 def rueckfrage_noetig(treffer: list[Treffer], a: Anfrage) -> bool:
     """Leistung nicht angegeben, U und I schon, und unter den besten Treffern sind Autoranging-Geräte: Ob der Kunde
     U und I gleichzeitig braucht, entscheidet über Gerät und Preis – nachfragen oder zwei Varianten anbieten."""
-    if a.leistung or not (a.spannung and a.strom):
+    if a.leistung or a.gleichzeitig or not (a.spannung and a.strom):
         return False
     gute = [t for t in treffer if t.kategorie != KNAPP_DARUNTER][:5]
     return any(t.kategorie == LEISTUNGSBEGRENZT for t in gute)
@@ -512,7 +551,8 @@ def empfehlung(treffer: list[Treffer], a: Anfrage, sprache: str = "de", alternat
     en = sprache == "en"
     zeilen = [_empfehlungszeile(t, en, a) for t in treffer]
     # nur die angegebene Leistung nennen – U × I ist ohne Angabe keine Anforderung (Autoranging, v1.6.1)
-    bedarf = ", ".join(zahl_text(x, e) for x, e in ((a.spannung, "V"), (a.strom, "A"), (a.leistung, "W")) if x)
+    p = a.leistung or (a.spannung * a.strom if a.gleichzeitig and a.spannung and a.strom else None)
+    bedarf = ", ".join(zahl_text(x, e) for x, e in ((a.spannung, "V"), (a.strom, "A"), (p, "W")) if x)
     if alternative_zu:
         werte = "" if re.search(r"\d\s*V\b", alternative_zu) or not bedarf else f" ({bedarf})"
         kopf = (f"As an alternative to {alternative_zu}{werte} we recommend:" if en
