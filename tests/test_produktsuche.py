@@ -283,6 +283,32 @@ def test_ohne_leistung_autoranging_nicht_ausschliessen():
     assert [x.g.bestellnummer for x in Q.suchen([gross, g], Q.anfrage_lesen("Netzgerät 80V 1000A"))] == ["X1", "X2"]
 
 
+def test_autoranging_schalter_und_gleichzeitig():
+    """Schalter „Autoranging zulassen“ aus bzw. „Spannung und Strom gleichzeitig“ im Text: P = U × I ist Pflicht."""
+    ea = Geraet(bestellnummer="X1", name="E/PSI 10080-1000 4U", serie="E/PSI", geraetetyp="AC/DC",
+                umin=0, umax=80, imax=1000, pmax=30000)
+    voll = Geraet(bestellnummer="X2", name="EPS/HC 50080-1000", serie="EPS/HC", geraetetyp="AC/DC",
+                  umin=0, umax=80, imax=1000, pmax=80000)
+    a = Q.anfrage_lesen("Netzgerät 80V 1000A")
+    assert [t.g.bestellnummer for t in Q.suchen([ea, voll], a)] == ["X2", "X1"]
+    assert [t.g.bestellnummer for t in Q.suchen([ea, voll], a, autoranging=False)] == ["X2"]
+    assert not a.gleichzeitig                                       # Schalter ändert die Anfrage selbst nicht
+    for text in ("Netzgerät 80V 1000A, Spannung und Strom gleichzeitig benötigt", "80V 1000A kein Autoranging",
+                 "Strom und Spannung gleichzeitig: 80 V, 1000 A", "80 V / 1000 A gleichzeitig",
+                 "power supply 80V 1000A, voltage and current at the same time", "0-80 V und 0-1000 A gleichzeitig"):
+        g = Q.anfrage_lesen(text)
+        assert g.gleichzeitig, text
+        assert [t.g.bestellnummer for t in Q.suchen([ea, voll], g)] == ["X2"], text
+        assert any("(gleichzeitig)" in c for c in g.erkannt), text
+        assert not Q.rueckfrage_noetig(Q.suchen([ea, voll], g), g)
+    for text in ("Bitte gleichzeitig eine Kalibrierung anbieten, 80V 1000A", "80V 1000A Autoranging ok",
+                 "Spannung und Strom bitte nicht gleichzeitig, 80V 1000A", "mit oder ohne Autoranging, 80V 1000A",
+                 "voltage and current not at the same time 80V 1000A"):
+        assert not Q.anfrage_lesen(text).gleichzeitig, text
+    g = Q.gleichzeitig_setzen(Q.anfrage_lesen("80V 1000A"))
+    assert g.gleichzeitig and "P = U × I = 80 kW (gleichzeitig)" in g.erkannt
+
+
 def test_rueckfrage_und_varianten():
     ea = Geraet(bestellnummer="200301", name="E/PSB 10080-1000 4U", serie="E/PSB 10000", geraetetyp="AC/DC",
                 spannung="0-80 V", strom="0-1000 A", leistung="30 kW", umin=0, umax=80, imax=1000, pmax=30000)
@@ -821,3 +847,12 @@ def test_mehrere_angaben_in_einer_zeile_werden_getrennt():
     assert e.spannung == "Spannung 24V" and e.strom == "Strom 40A"
     e = allgemein.erkennen("Ausgangsspannung 0-60 V | Ausgangsstrom 0-20 A | Leistung 1200 W")
     assert (e.umax, e.imax, e.pmax) == (60.0, 20.0, 1200.0)
+
+
+def test_suchtext_aus_mail_behaelt_gleichzeitig():
+    from eps_produktsuche import kunde as K
+    st = K.suchtext("Wir benötigen ein Netzgerät mit 80 V und 1000 A gleichzeitig.")
+    assert Q.anfrage_lesen(st).gleichzeitig
+    st = K.suchtext("Bitte ein Netzteil 80V 1000A, gleichzeitig ein Angebot für die Kalibrierung.")
+    assert not Q.anfrage_lesen(st).gleichzeitig
+    assert K.suchtext("Guten Tag, bitte ein Gerät ohne Autoranging, Daten siehe Betreff.") == ""   # Betreff bleibt Quelle

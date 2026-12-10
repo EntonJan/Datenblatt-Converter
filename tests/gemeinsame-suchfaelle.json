@@ -38,6 +38,8 @@
   {"anfrage": "Lader 24V 50A", "ergebnis": {"T-012": "exact", "T-013": null}},
   {"anfrage": "Wechselrichter 115VAC 1kVA", "ergebnis": {"T-011": "exact", "T-009": null}},
   {"anfrage": "Stromquelle 80V 1000A", "erster": "T-014", "ergebnis": {"T-014": "autoranging", "T-006": null, "T-004": null}, "kunde": {"T-014": "autoranging"}},
-  {"anfrage": "Stromquelle 80V 1000A 80kW", "ergebnis": {"T-014": null}}
+  {"anfrage": "Stromquelle 80V 1000A 80kW", "ergebnis": {"T-014": null}},
+  {"anfrage": "Stromquelle 80V 1000A, Spannung und Strom gleichzeitig", "ergebnis": {"T-014": null}},
+  {"anfrage": "Stromquelle 80V 1000A kein Autoranging", "ergebnis": {"T-014": null}}
  ]
 }

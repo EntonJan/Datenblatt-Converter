@@ -387,8 +387,10 @@ def suchtext(nachricht: str) -> str:
             teile.append(f"Eingang {m.group('u')}VDC")
             rest = rest[:m.start()] + (" " + m.group("aus") + " " if muster is Q._EINGANG_VOR else " ") + rest[m.end():]
             break
+    werte = False
     for m in Q._TOKEN.finditer(rest):
         teile.append(m.group(0).strip(" ,;()"))
+        werte = True
     # Bauform (19 Zoll …) bewusst nicht – sie schließt sonst gleichwertige Geräte aus; steht ja in der Nachricht
     for muster, wort in ((r"bi-?direktional|bidirectional", "bidirektional"),
                          (r"wassergek(ü|ue)hlt|water.?cooled", "wassergekühlt")):
@@ -396,6 +398,10 @@ def suchtext(nachricht: str) -> str:
             teile.append(wort)
     for m in re.finditer(r"\b\d+(?:[.,]\d+)?\s*hz\b", tl):
         teile.append(m.group(0))
+    # „Spannung und Strom gleichzeitig“ → kein Autoranging; nur mit Werten, sonst verdrängt der Zusatz allein den
+    # Betreff als Suchquelle („Daten siehe Betreff“)
+    if werte and Q._gleichzeitig(tl):
+        teile.append("U und I gleichzeitig")
     return " ".join(dict.fromkeys(teile))
 
 

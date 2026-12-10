@@ -134,5 +134,11 @@ z. B. `Stromquelle 0-30V 1kA 30kW`, `E-Last 500V 100A`, `230VAC 3kVA`, oder eine
   A = Autoranging, B = volle Leistung U × I). Anfragen: Knopf/Rechtsklick „Rückfrage gestellt“ verschiebt die Mail nach
   „Rückfrage Kunde“ (Einstellung, Standard `Posteingang/Anfragen/Rückfrage Kunde`; bei gemeinsamem Postfach im selben
   Postfach); „Fehlende Ordner in Outlook anlegen“ legt ihn mit an.
+- **Seit 1.6.2 – Schalter „Autoranging zulassen“** (über der Trefferliste, Standard an): aus = Spannung und Strom
+  werden gleichzeitig verlangt (P = U × I), leistungsgeführte Geräte fallen ohne Leistungsangabe weg. Dasselbe bewirkt
+  im Anfragetext z. B. „Spannung und Strom gleichzeitig“, „60 V / 100 A gleichzeitig“, „kein Autoranging“, „voltage and
+  current at the same time“ (bewusst eng gefasst; ein „gleichzeitig“ irgendwo in der Mail zählt nicht). Erkannt-Chip
+  „P = U × I = … (gleichzeitig)“; die Rückfrage-Knöpfe entfallen dann. Kunden setzen das im Konfigurator per Haken,
+  der als Zusatz im Anfragetext ankommt.
 - **Gemeinsame Testfälle** mit dem Produktkonfigurator: `tests/gemeinsame-suchfaelle.json` (in beiden Repos identisch).
 - Eigene Releases mit Tag `produktsuche-v<Version>` (stören das Selbst-Update des Converters nicht).
