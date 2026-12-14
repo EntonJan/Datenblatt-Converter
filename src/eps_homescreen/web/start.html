@@ -27,15 +27,22 @@ body{padding:6px 16px 16px;overflow:hidden}
 .sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(18px)}
 .tipps{color:var(--soft);font-size:13.5px;line-height:1.6}.tipps b{color:var(--ink);font-weight:600}
 .version{color:var(--faint);font-size:12px;margin-top:6px}
-.update{display:none;background:#FFF3C9;color:#3A3220;border-radius:12px;padding:10px 14px;font-size:13.5px}
-.update a{color:#3A3220;font-weight:600}
+.upd{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.upd .txt{flex:1;font-size:13.5px;color:var(--soft);min-width:200px}
+.upd button{border:none;border-radius:10px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;background:var(--accentBg);color:var(--accent);font-weight:600}
+.upd button.haupt{background:var(--accent);color:#fff}
+.upd button:disabled{opacity:.5;cursor:default}
+.balken{height:6px;border-radius:6px;background:var(--line);overflow:hidden;width:100%;display:none}
+.balken i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.neu-hinweis{display:none;background:#E7F3EC;color:#24503A;border-radius:12px;padding:10px 14px;font-size:13.5px}
 </style></head><body>
 <div class="start">
  <div class="spalte">
   <div class="block gruss"><h1 id="gruss">Hallo, Enton</h1><p id="datum"></p></div>
-  <div class="update" id="update"></div>
+  <div class="neu-hinweis" id="neu"></div>
   <div class="block"><h2>Ordner</h2><div class="karten" id="ordner"></div></div>
-  <div class="block"><h2>Einstellungen</h2><div class="schalter" id="schalter"></div><div class="version" id="version"></div></div>
+  <div class="block"><h2>Einstellungen</h2><div class="schalter" id="schalter"></div>
+   <div class="upd"><span class="txt" id="utxt">Version …</span><button id="upruef">Nach Updates suchen</button><button class="haupt" id="uinst" style="display:none">Jetzt aktualisieren</button><div class="balken" id="ubalken"><i></i></div></div></div>
   <div class="block tipps"><h2>Kurz erklärt</h2>
    <b>Programme</b> starten mit einem Klick in der Leiste oben. <b>Web-Apps</b> öffnen als Reiter, Anmeldungen bleiben gespeichert.<br>
    <b>Ordner</b> im Baum aufklappen, <b>Dateien</b> anklicken: PDF/HTML/Bilder als Reiter, Word/Excel in Office.<br>
@@ -56,18 +63,29 @@ document.getElementById("datum").textContent = new Date().toLocaleDateString("de
   const e = JSON.parse(await ruf("einstellungen"));
   const S = [["autostart", "Mit Windows starten", "Startet beim Anmelden automatisch"],
              ["vollbild", "Im Vollbild starten", "F11 schaltet jederzeit um"],
-             ["claude_leiste", "Claude-Leiste beim Start zeigen", "Strg + Alt + X schaltet um"]];
+             ["claude_leiste", "Claude-Leiste beim Start zeigen", "Strg + Alt + X schaltet um"],
+             ["auto_update", "Updates automatisch installieren", "Beim Start nach neuen Versionen suchen und einspielen"]];
   S.forEach(([k, t, u]) => {
     const l = document.createElement("label");
     l.innerHTML = `<span>${t}<small>${u}</small></span><span class="sw"><input type="checkbox" ${e[k] ? "checked" : ""}><span></span></span>`;
     l.querySelector("input").onchange = ev => ruf("setzeEinstellung", k, ev.target.checked).then(ok => { if (!ok) toast("Konnte nicht gespeichert werden"); });
     document.getElementById("schalter").appendChild(l);
   });
-  document.getElementById("version").textContent = "EPS-Homescreen " + e.version;
+  document.getElementById("utxt").textContent = "EPS-Homescreen " + e.version;
+  if (new URLSearchParams(location.search).get("aktualisiert")) { const n = document.getElementById("neu"); n.style.display = "block"; n.textContent = "Aktualisiert auf Version " + e.version + "."; }
   await baum(document.getElementById("baum"), e.desktop);
-  const u = JSON.parse(await ruf("update"));
-  if (u.neu) { const d = document.getElementById("update"); d.style.display = "block";
-    d.innerHTML = `Neue Version ${u.version} verfügbar – <a href="#" id="ul">herunterladen</a>`;
-    document.getElementById("ul").onclick = ev => { ev.preventDefault(); ruf("oeffneUrl", u.url); }; }
+  const T = document.getElementById("utxt"), P = document.getElementById("upruef"), I = document.getElementById("uinst"), B = document.getElementById("ubalken");
+  let letzter = "";
+  async function zeigen() {
+    const u = JSON.parse(await ruf("updateStatus"));
+    if (u.text) T.textContent = u.text;
+    P.disabled = ["pruefe", "lade", "fertig"].includes(u.stand);
+    I.style.display = u.stand === "neu" ? "" : "none"; I.textContent = "Jetzt auf " + u.version + " aktualisieren";
+    B.style.display = ["lade", "fertig"].includes(u.stand) ? "block" : "none"; B.firstChild.style.width = (u.prozent || 0) + "%";
+    letzter = u.stand;
+  }
+  P.onclick = () => { ruf("updatePruefen"); setTimeout(zeigen, 200); };
+  I.onclick = () => { ruf("updateInstallieren"); setTimeout(zeigen, 200); };
+  setInterval(zeigen, 700);
 })();
 </script></body></html>
