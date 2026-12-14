@@ -47,3 +47,65 @@ def test_autostart_ausserhalb_windows():
     import sys
     if sys.platform != "win32":
         assert K.autostart_setzen(True, "x.exe") is False
+
+
+# ------------------------------------------------------------------ Selbst-Update
+import os
+import zipfile
+
+import pytest
+
+from eps_homescreen import aktualisierung as U
+
+
+def _rel(tag, name="EPS-Homescreen.zip", **kw):
+    return {"tag_name": tag, "assets": [{"name": name, "browser_download_url": f"https://x/{tag}/{name}"}], **kw}
+
+
+def test_neueste_version_waehlen():
+    rels = [_rel("homescreen-v0.1.0"), _rel("homescreen-v0.2.0"), _rel("homescreen-v0.9.0", prerelease=True),
+            _rel("produktsuche-v9.9.9"), _rel("homescreen-v0.3.0", name="anders.zip")]
+    info = U.neueste(rels)
+    assert info["version"] == "0.2.0" and info["url"].endswith("homescreen-v0.2.0/EPS-Homescreen.zip")
+    assert U.ist_neuer({"version": "99.0.0"}) and not U.ist_neuer({"version": "0.0.1"}) and not U.ist_neuer(None)
+
+
+def _app(ordner, inhalt="alt"):
+    (ordner / "_internal").mkdir(parents=True)
+    (ordner / "EPS-Homescreen.exe").write_text(inhalt)
+    (ordner / "_internal" / "x.txt").write_text(inhalt)
+    return ordner
+
+
+def test_entpacken_und_zip_slip(tmp_path):
+    z = tmp_path / "u.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("EPS-Homescreen/EPS-Homescreen.exe", "neu")
+        f.writestr("EPS-Homescreen/_internal/x.txt", "neu")
+    assert U.entpacken(z, tmp_path) == tmp_path / U.NEU / "EPS-Homescreen"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("../boese.exe", "x")
+    with pytest.raises(IOError):
+        U.entpacken(z, tmp_path)
+
+
+def test_uebernehmen_ersetzt_inhalt_und_raeumt_auf(tmp_path):
+    alt = _app(tmp_path / "EPS-Homescreen", "alt")
+    (alt / "_internal" / "veraltet.txt").write_text("weg")
+    neu = _app(tmp_path / U.NEU / "EPS-Homescreen", "neu")
+    tot = 999999                                                   # Prozess gibt es nicht
+    assert U.uebernehmen(alt, tot, quelle=neu, warten=1, starten=False)
+    assert (alt / "EPS-Homescreen.exe").read_text() == "neu" and not (alt / "_internal" / "veraltet.txt").exists()
+    U.aufraeumen(neu, versuche=1)
+    assert not (tmp_path / U.NEU).exists() and alt.exists()
+
+
+def test_uebernehmen_fasst_fremde_ordner_nicht_an(tmp_path):
+    fremd = tmp_path / "Dokumente"
+    fremd.mkdir()
+    (fremd / "wichtig.docx").write_text("x")
+    neu = _app(tmp_path / U.NEU / "EPS-Homescreen", "neu")
+    assert not U.uebernehmen(fremd, 999999, quelle=neu, warten=1, starten=False)
+    assert (fremd / "wichtig.docx").exists()
+    U.aufraeumen(fremd, versuche=1)                                # falscher Name → nichts löschen
+    assert fremd.exists()

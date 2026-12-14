@@ -21,13 +21,12 @@ from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngin
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QSplitter, QTabWidget, QVBoxLayout, QWidget
 
-from . import __version__, konfig as K
+from . import __version__, aktualisierung as U, konfig as K
 
 BASIS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 WEB = BASIS / "eps_homescreen" / "web"
 ICON = BASIS / "assets" / "icon.ico" if (BASIS / "assets" / "icon.ico").exists() else \
     Path(__file__).resolve().parents[2] / "assets" / "icon.ico"
-RELEASES = "https://api.github.com/repos/EntonJan/Datenblatt-Converter/releases?per_page=30"
 VERTRAUT = ("microsoft.com", "office.com", "office365.com", "live.com", "microsoftonline.com", "sharepoint.com",
             "teams.cloud.microsoft", "cloud.microsoft", "claude.ai", "anthropic.com", "weclapp.com")
 
@@ -92,12 +91,14 @@ class Seite(QWebEnginePage):
 class Bruecke(QObject):
     """Wird den HTML-Seiten als „eps“ bereitgestellt."""
 
-    update_da = Signal(str)
+    neustart = Signal()
 
     def __init__(self, fenster: "Fenster"):
         super().__init__()
         self.f = fenster
-        self._update = {"neu": False}
+        self.upd = {"stand": "bereit", "version": "", "prozent": 0, "text": ""}
+        self._info = None
+        self._sperre = threading.Lock()
 
     @Slot(result=str)
     def apps(self):
@@ -146,7 +147,7 @@ class Bruecke(QObject):
 
     @Slot(str, bool, result=bool)
     def setzeEinstellung(self, name, wert):
-        if name not in ("autostart", "vollbild", "claude_leiste"):
+        if name not in ("autostart", "vollbild", "claude_leiste", "auto_update"):
             return False
         if name == "autostart" and getattr(sys, "frozen", False) and not K.autostart_setzen(wert, sys.executable):
             return False
@@ -162,13 +163,57 @@ class Bruecke(QObject):
     def vollbildUmschalten(self):
         self.f.vollbild_umschalten()
 
+    # ---------------------------------------------------------------- Update
     @Slot(result=str)
-    def update(self):
-        return json.dumps(self._update)
+    def updateStatus(self):
+        return json.dumps(self.upd)
+
+    @Slot()
+    def updatePruefen(self):
+        threading.Thread(target=self.pruefen, daemon=True).start()
+
+    @Slot()
+    def updateInstallieren(self):
+        threading.Thread(target=self.installieren, daemon=True).start()
+
+    def pruefen(self, automatisch: bool = False):
+        if not self._sperre.acquire(blocking=False):
+            return
+        try:
+            self.upd.update(stand="pruefe", text="Suche nach Updates …")
+            info = U.neueste()
+            if info is None:
+                self.upd.update(stand="fehler", text="Keine Verbindung zu GitHub – später erneut versuchen.")
+            elif U.ist_neuer(info):
+                self._info = info
+                self.upd.update(stand="neu", version=info["version"], text=f"Version {info['version']} ist verfügbar.")
+            else:
+                self.upd.update(stand="aktuell", text=f"Du hast die neueste Version ({__version__}).")
+        finally:
+            self._sperre.release()
+        if automatisch and self.upd["stand"] == "neu" and self.f.einst.auto_update and getattr(sys, "frozen", False):
+            self.installieren()
+
+    def installieren(self):
+        if not self._info or not getattr(sys, "frozen", False):
+            self.upd.update(stand="fehler", text="Update geht nur in der installierten App.")
+            return
+        if not self._sperre.acquire(blocking=False):
+            return
+        try:
+            self.upd.update(stand="lade", prozent=0, text=f"Lade Version {self._info['version']} …")
+            neue = U.vorbereiten(self._info, lambda g, t: self.upd.update(prozent=int(g * 100 / t) if t else 0))
+            self.upd.update(stand="fertig", prozent=100, text="Update geladen – die App startet neu.")
+            U.neu_starten(neue)
+            self.neustart.emit()
+        except Exception as e:  # noqa: BLE001
+            self.upd.update(stand="fehler", text=f"Update fehlgeschlagen: {e}")
+        finally:
+            self._sperre.release()
 
 
 class Fenster(QMainWindow):
-    def __init__(self):
+    def __init__(self, aktualisiert: bool = False):
         super().__init__()
         self.einst = K.Einstellungen.laden()
         self.setWindowTitle("EPS-Homescreen")
@@ -208,7 +253,7 @@ class Fenster(QMainWindow):
         self.setCentralWidget(mitte)
         self.setStyleSheet(QSS)
 
-        start = self._lokal("start.html")
+        start = self._lokal("start.html", "aktualisiert=1" if aktualisiert else "")
         self.reiter.addTab(start, "Start")
         self.reiter.tabBar().setTabButton(0, self.reiter.tabBar().ButtonPosition.RightSide, None)
         self.reiter_ids: dict[str, QWidget] = {"start": start}
@@ -221,7 +266,8 @@ class Fenster(QMainWindow):
                           ("Ctrl+Shift+Tab", lambda: self.reiter.setCurrentIndex((self.reiter.currentIndex() - 1) % self.reiter.count())),
                           ("F5", self._neu_laden), ("Ctrl+R", self._neu_laden)):
             QShortcut(QKeySequence(taste), self, activated=fn)
-        threading.Thread(target=self._update_pruefen, daemon=True).start()
+        self.bruecke.neustart.connect(lambda: QTimer.singleShot(1200, QApplication.instance().quit))
+        threading.Thread(target=self.bruecke.pruefen, kwargs={"automatisch": True}, daemon=True).start()
 
     # ------------------------------------------------------------------ Bausteine
     def _lokal(self, datei: str, abfrage: str = "") -> QWebEngineView:
@@ -353,23 +399,6 @@ class Fenster(QMainWindow):
     def _hinweis(self, text: str):
         QMessageBox.information(self, "EPS-Homescreen", text)
 
-    def _update_pruefen(self):
-        try:
-            req = urllib.request.Request(RELEASES, headers={"Accept": "application/vnd.github+json", "User-Agent": "EPS-Homescreen"})
-            with urllib.request.urlopen(req, timeout=8) as r:
-                rels = json.loads(r.read().decode("utf-8"))
-        except Exception:  # noqa: BLE001 – offline: kein Hinweis
-            return
-        beste = None
-        for rel in rels:
-            tag = rel.get("tag_name", "")
-            if tag.startswith("homescreen-v") and not rel.get("prerelease") and not rel.get("draft"):
-                v = tag[len("homescreen-v"):]
-                if beste is None or version_tupel(v) > version_tupel(beste[0]):
-                    beste = (v, rel.get("html_url", ""))
-        if beste and version_tupel(beste[0]) > version_tupel(__version__):
-            self.bruecke._update = {"neu": True, "version": beste[0], "url": beste[1]}
-
     def closeEvent(self, e):
         if self.claude.isVisible() and self.claude.width() > 200:
             self.einst.claude_breite = self.claude.width()
@@ -390,10 +419,16 @@ def main(argv=None) -> int:
     if "--selbsttest" in argv:
         i = argv.index("--selbsttest")
         return selbsttest(argv[i + 1] if len(argv) > i + 1 else ".")
+    if "--uebernehmen" in argv:                     # neue Version ersetzt den alten Programmordner, dann Ende
+        i = argv.index("--uebernehmen")
+        return 0 if U.uebernehmen(Path(argv[i + 1]), int(argv[i + 2])) else 1
+    if "--aufraeumen" in argv:
+        i = argv.index("--aufraeumen")
+        threading.Thread(target=U.aufraeumen, args=(Path(argv[i + 1]),), daemon=True).start()
     QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(argv)
     app.setApplicationName("EPS-Homescreen")
-    f = Fenster()
+    f = Fenster(aktualisiert="--aufraeumen" in argv)
     f.resize(1500, 900)
     f.showFullScreen() if f.einst.vollbild else f.showMaximized()
     return app.exec()

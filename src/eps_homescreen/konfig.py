@@ -84,6 +84,7 @@ class Einstellungen:
     vollbild: bool = True
     claude_leiste: bool = True
     claude_breite: int = 440
+    auto_update: bool = True
 
     @classmethod
     def laden(cls, ordner: Path = DATEN) -> "Einstellungen":
