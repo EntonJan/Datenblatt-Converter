@@ -69,7 +69,10 @@ class Seite(QWebEnginePage):
         except AttributeError:
             self.featurePermissionRequested.connect(self._erlaubnis_alt)
 
-    def createWindow(self, _typ):
+    def createWindow(self, typ):
+        # Anmelde-Popups (Google, Microsoft) als kleines eigenes Fenster – sonst klappt die Rückmeldung an die Seite nicht
+        if typ == QWebEnginePage.WebWindowType.WebDialog:
+            return self.fenster.popup().page()
         view = self.fenster.web_reiter("", "Neuer Reiter", None)
         return view.page()
 
@@ -234,13 +237,30 @@ class Fenster(QMainWindow):
         view.setUrl(url)
         return view
 
+    def popup(self) -> QWebEngineView:
+        view = QWebEngineView()
+        view.setWindowTitle("Anmeldung")
+        if ICON.exists():
+            view.setWindowIcon(QIcon(str(ICON)))
+        view.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        page = Seite(self.profil, self, view)
+        view.setPage(page)
+        page.windowCloseRequested.connect(view.close)
+        view.titleChanged.connect(view.setWindowTitle)
+        view.resize(560, 720)
+        self._popups = [v for v in getattr(self, "_popups", []) if v.isVisible()] + [view]
+        view.show()
+        return view
+
     def web_reiter(self, url: str, titel: str, rid: str | None) -> QWebEngineView:
         if rid and rid in self.reiter_ids:
             w = self.reiter_ids[rid]
             self.reiter.setCurrentWidget(w)
             return w
         view = QWebEngineView()
-        view.setPage(Seite(self.profil, self, view))
+        page = Seite(self.profil, self, view)
+        view.setPage(page)
+        page.windowCloseRequested.connect(lambda v=view: self._schliessen(self.reiter.indexOf(v)))
         if url:
             view.setUrl(QUrl(url))
         i = self.reiter.addTab(view, titel)
