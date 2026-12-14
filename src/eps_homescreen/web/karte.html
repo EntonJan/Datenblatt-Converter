@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>EPS-Map</title>
+<link rel="stylesheet" href="stil.css">
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<style>
+html,body{height:100%;overflow:hidden}
+.wrap{display:grid;grid-template-columns:1fr 340px;gap:16px;height:100%;padding:16px}
+.flaeche{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.kopf{position:absolute;left:20px;top:16px;right:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:2;pointer-events:none}
+.kopf>*{pointer-events:auto}
+.kopf h1{margin:0 10px 0 0;font-size:19px;font-weight:650;letter-spacing:.01em}
+.kopf h1 small{font-size:12px;color:var(--faint);font-weight:500;margin-left:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--soft);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.chip:hover{color:var(--accent)}.chip.an{background:var(--accentBg);color:var(--accent);border-color:transparent;font-weight:600}
+.chip.tour{margin-left:auto;background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+svg{width:100%;height:100%;display:block;user-select:none}
+.cluster rect{rx:26px}
+.cluster text{font-size:11px;letter-spacing:.16em;font-weight:650;text-transform:uppercase}
+.kante path.linie{fill:none;stroke:#A9B6C8;stroke-width:1.8;transition:opacity .2s,stroke .2s}
+.kante.geplant path.linie{stroke-dasharray:6 6}
+.kante.migration path.linie{stroke:#D7A45A}
+.kante.start path.linie{stroke:#C9D3E0;stroke-dasharray:2 5;opacity:0}
+.kante path.fluss{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-dasharray:3 15;opacity:0;animation:fluss 1.1s linear infinite}
+.kante.migration path.fluss{stroke:#C98A2E}
+@keyframes fluss{to{stroke-dashoffset:-18}}
+.kante text{font-size:11px;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px;opacity:0;transition:opacity .2s}
+.knoten{cursor:pointer;transition:opacity .2s}
+.knoten rect{fill:var(--card);stroke:var(--line);stroke-width:1.2;filter:url(#schatten);transition:stroke .2s}
+.knoten:hover rect{stroke:var(--accent)}
+.knoten .sym{font-size:20px}
+.knoten .nm{font-size:13.5px;font-weight:620;fill:var(--ink)}
+.knoten .rl{font-size:11px;fill:var(--soft)}
+.knoten.zentral rect{stroke:var(--accent);stroke-width:2}
+svg.fokus .knoten{opacity:.22}svg.fokus .kante{opacity:.12}
+svg.fokus .knoten.hell{opacity:1}svg.fokus .kante.hell{opacity:1}
+svg .kante.hell text,svg.zeig-text .kante text{opacity:1}
+svg.leise:not(.zeig-text) .kante.hell text{opacity:0}
+svg .kante.hell path.fluss{opacity:1}
+svg .kante.hell path.linie{stroke:var(--accent)}
+svg .kante.migration.hell path.linie{stroke:#C98A2E}
+svg .kante.start.hell path.linie{opacity:1}
+.knoten.gewaehlt rect{stroke:var(--accent);stroke-width:2.4}
+.legende{position:absolute;left:20px;bottom:14px;display:flex;gap:18px;font-size:12px;color:var(--soft);z-index:2}
+.legende span{display:flex;align-items:center;gap:7px}
+.legende i{display:inline-block;width:26px;border-top:2px solid #A9B6C8}
+.legende i.g{border-top-style:dashed}.legende i.m{border-top-color:#D7A45A}
+.zoom{position:absolute;right:14px;bottom:12px;display:flex;gap:6px;z-index:2}
+.zoom button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--soft);cursor:pointer;font-size:15px}
+.seite{display:flex;flex-direction:column;gap:14px;overflow:auto}
+.seite .block{padding:18px 20px}
+.seite h3{margin:4px 0 2px;font-size:20px}
+.seite .rolle{color:var(--soft);font-size:13px;margin-bottom:10px}
+.seite p{font-size:13.5px;line-height:1.55;margin:0 0 10px}
+.seite ul{list-style:none;margin:0;padding:0}
+.seite li{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:10px;font-size:13px;cursor:pointer;line-height:1.4}
+.seite li:hover{background:var(--accentBg)}
+.seite li b{font-weight:600}
+.seite li .pf{color:var(--faint);width:16px;flex:none;text-align:center}
+.seite li .gp{font-size:10.5px;color:#B07A2A;background:#FBF1E1;border-radius:6px;padding:1px 6px;margin-left:4px}
+.oeffnen{margin-top:6px;border:none;background:var(--accent);color:#fff;border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tourbox .schritt{font-size:11px;letter-spacing:.14em;color:var(--faint);font-weight:650;text-transform:uppercase}
+.tourbox .knoepfe{display:flex;gap:8px;margin-top:8px}
+.tourbox button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.tourbox button.vor{background:var(--accent);color:#fff;border-color:transparent}
+.hinweis{font-size:12px;color:var(--faint);line-height:1.5}
+</style></head><body>
+<div class="wrap">
+  <div class="flaeche">
+    <div class="kopf">
+      <h1>EPS-Map <small>Programme &amp; Datenflüsse · Stand Dez. 2026</small></h1>
+      <button class="chip an" data-f="alle">Alles</button>
+      <button class="chip" data-f="kunde">Kundenweg</button>
+      <button class="chip" data-f="daten">Produktdaten</button>
+      <button class="chip" data-f="tools">Eigene Tools</button>
+      <button class="chip" id="texte">Beschriftungen</button>
+      <button class="chip tour" id="tourKnopf">▶ Ablauf Anfrage → Rechnung</button>
+    </div>
+    <svg id="karte" viewBox="0 0 1450 860"><defs>
+      <filter id="schatten" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#24303F" flood-opacity=".09"/></filter>
+      <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A9B6C8"/></marker>
+      <marker id="pfeilA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A6FA5"/></marker>
+    </defs><g id="welt"></g></svg>
+    <div class="legende"><span><i></i>läuft</span><span><i class="g"></i>geplant</span><span><i class="m"></i>Umzug SelectLine → Weclapp</span><span>Klick auf ein Element zeigt seine Verbindungen</span></div>
+    <div class="zoom"><button id="zPlus" title="Vergrößern">＋</button><button id="zMinus" title="Verkleinern">－</button><button id="zReset" title="Zurücksetzen">⟲</button></div>
+  </div>
+  <div class="seite">
+    <div class="block" id="info"></div>
+    <div class="block tourbox" id="tour" hidden></div>
+    <div class="block hinweis">Die EPS-Map zeigt, welche Programme wir nutzen und wie Daten zwischen ihnen fließen. Gestrichelte Linien sind geplant, orange Linien gehören zum Umzug von SelectLine nach Weclapp. Mit „Öffnen“ startest du das Programm direkt im Homescreen.</div>
+  </div>
+</div>
+<script>
+// ------------------------------------------------------------ Daten (hier pflegen)
+const CLUSTER = [
+  {t:"Außen", x:20, y:150, w:220, h:680, f:"#EEF1F6", c:"#8E9AAB"},
+  {t:"Kommunikation & Vertrieb", x:258, y:70, w:452, h:330, f:"#EAF1FB", c:"#5F82B6"},
+  {t:"Web", x:728, y:70, w:452, h:330, f:"#EEEAF8", c:"#7F6AB3"},
+  {t:"Warenwirtschaft & Daten", x:728, y:430, w:452, h:400, f:"#E9F5EF", c:"#3F8D68"},
+  {t:"Eigene Tools", x:258, y:430, w:452, h:400, f:"#FBF1E6", c:"#B7834A"},
+  {t:"Entwicklung", x:1198, y:70, w:244, h:760, f:"#F2F2F4", c:"#7D8592"},
+];
+const KNOTEN = [
+  {id:"kunden", n:"Kunden", r:"Anfragen · Bestellungen", s:"🏭", x:130, y:250, f:["kunde"],
+   d:"Industrie, Forschung und Handel. Kunden fragen per E-Mail, über die Homepage oder den Produktkonfigurator an und erhalten Angebote, Auftragsbestätigungen und Rechnungen."},
+  {id:"hersteller", n:"Lieferanten", r:"Hersteller · Einkauf", s:"🏗️", x:130, y:480, f:["kunde","daten"],
+   d:"Unsere Hersteller und Lieferanten. Sie erhalten unsere Bestellungen, schicken Bestellbestätigung und Ware – und liefern die Datenblätter, oft fremdsprachig."},
+  {id:"spedition", n:"Spedition", r:"Dachser u. a.", s:"🚚", x:130, y:700, f:["kunde"],
+   d:"Gespeicherte Speditionen. Geplant: Beim Erstellen des Lieferscheins geht automatisch eine Frachtanfrage (unsere PLZ → Kunden-PLZ, Gewicht) per E-Mail raus; die Antwort liefert die Frachtkosten für die Rechnung."},
+  {id:"outlook", n:"Outlook", r:"E-Mail · Anfragen", s:"✉️", x:375, y:160, app:"outlook", f:["kunde"],
+   d:"Postfach bei Hetzner (Outlook klassisch + Webmail), in Weclapp eingebunden. Anfragen, Bestellungen und Bestellbestätigungen werden von uns in den passenden Ordner gezogen – das ist der Startpunkt für den EPS-Connector (oder er liest sie aus Weclapp – Test läuft). Ausgehende Belege verschickt Weclapp selbst."},
+  {id:"teams", n:"Teams", r:"Interne Absprachen", s:"💬", x:595, y:160, app:"teams-web", f:[],
+   d:"Für Geschäftscalls zum Planen (und die Berufsschule)."},
+  {id:"smartlead", n:"Smartlead", r:"Kaltakquise · Katalog", s:"📨", x:375, y:310, f:["kunde"],
+   d:"Versendet E-Mail-Sequenzen an Neukunden und den digitalen Katalog an Kunden, die auf Wiedervorlage liegen."},
+  {id:"apollo", n:"Apollo.io", r:"Lead-Datenbank", s:"🎯", x:595, y:310, f:[],
+   d:"Liefert Kontakte potenzieller Neukunden für die Kaltakquise."},
+  {id:"homepage", n:"Homepage", r:"eps-germany.de · Shop", s:"🌐", x:840, y:160, app:"homepage", f:["kunde"],
+   d:"Unsere Website mit Shop (WooCommerce) und Anfrageformular. Wird gerade mit der Agentur CHARISMARCOM neu aufgebaut."},
+  {id:"konfigurator", n:"Produktkonfigurator", r:"Plugin auf der Homepage", s:"🧩", x:1066, y:160, app:"konfigurator", f:["kunde","daten","tools"],
+   d:"Kunden filtern Geräte nach Gerätetyp, Spannung, Strom, Leistung und Optionen, legen Treffer in den Anfragekorb und schicken eine EPS-Anfrage ab."},
+  {id:"agentur", n:"CHARISMARCOM", r:"Agentur Relaunch", s:"🎨", x:953, y:310, f:[],
+   d:"Webagentur für den Relaunch der Homepage. Gemeinsame To-do-Liste, u. a. URL-Liste für Weiterleitungen."},
+  {id:"weclapp", n:"Weclapp", r:"Warenwirtschaft (ERP)", s:"📦", x:953, y:530, app:"weclapp", zentral:true, f:["kunde","daten"],
+   d:"Unser neues ERP in der Cloud, seit Dezember 2026 live: Angebote, Aufträge, Bestellungen an Lieferanten, Auftragsbestätigungen, Wareneingang, Lieferschein und Rechnung (E-Rechnung/ZUGFeRD). Geplant: Verpackung/Fracht automatisch berechnen (1 kg = 1 €, mind. 8 €) und Frachtkosten aus der Speditionsantwort übernehmen."},
+  {id:"selectline", n:"SelectLine", r:"Warenwirtschaft · alt", s:"🗄️", x:840, y:745, app:"selectline", f:["daten"],
+   d:"Bisherige Warenwirtschaft. Ihre Stammdaten (Artikel, Datenblattfelder, Optionen) werden exportiert und nach Weclapp übernommen."},
+  {id:"export", n:"Stammdaten-Export", r:"CSV · Import-Paket", s:"📑", x:1066, y:745, app:"import", f:["daten"],
+   d:"Aufbereitete Exportdateien aus SelectLine: Geräte, Optionsartikel, Serien und Optionen je Gerät als Import-Paket für Weclapp – und Quelle der Gerätedaten des Konfigurators."},
+  {id:"produktsuche", n:"EPS-Connector", r:"Desktop-App · Vertrieb", s:"🔎", x:375, y:530, app:"produktsuche", f:["kunde","tools"],
+   d:"Unser internes Werkzeug (bisher „Produktsuche“): findet zu einer Anfrage passende EPS-Geräte und liest EPS-Anfragen aus Outlook. Geplant: erkennt Anfrage, Bestellung und Bestellbestätigung im jeweiligen Outlook-Ordner und legt Angebot, Auftrag und Auftragsbestätigung direkt in Weclapp an."},
+  {id:"converter", n:"Datenblatt-Converter", r:"PDF → EPS-Datenblatt", s:"📄", x:375, y:690, app:"converter", f:["daten","tools"],
+   d:"Wandelt Hersteller-Datenblätter (PDF, auch fremdsprachig) in EPS-Datenblätter im eigenen Design um."},
+  {id:"homescreen", n:"EPS-Homescreen", r:"Startzentrale", s:"🏠", x:595, y:775, f:["tools"],
+   d:"Diese App: startet alle Programme, öffnet Ordner und Webseiten als Reiter und hat Claude an der Seite."},
+  {id:"github", n:"GitHub", r:"Code · Updates", s:"🐙", x:1320, y:330, app:"github", f:["tools"],
+   d:"Hier liegt der Programmcode. Neue Versionen werden automatisch gebaut und als Update an EPS-Connector, Converter und Homescreen verteilt."},
+  {id:"claude", n:"Claude", r:"KI-Assistenz", s:"✳️", x:1320, y:530, app:"claude-projekt", f:["tools"],
+   d:"KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen."},
+  {id:"docker", n:"Docker", r:"Testumgebung", s:"🐳", x:1320, y:170, app:"docker", f:["tools"],
+   d:"Lokale Testumgebung: WordPress mit dem Konfigurator-Plugin, bevor etwas auf die Homepage kommt."},
+];
+// a → b · t = Beschriftung · k = läuft | geplant | migration | start · f = Filter
+const KANTEN = [
+  {a:"kunden", b:"homepage", t:"Shop · Konfigurator", f:["kunde"], bog:-60},
+  {a:"homepage", b:"konfigurator", t:"eingebunden", f:["kunde"]},
+  {a:"homepage", b:"outlook", t:"Anfrage im EPS-Format", f:["kunde"], bog:30},
+  {a:"konfigurator", b:"outlook", t:"EPS-Anfrage (Text + JSON)", f:["kunde"], bog:-70},
+  {a:"kunden", b:"outlook", t:"Anfrage · Bestellung", f:["kunde"]},
+  {a:"outlook", b:"produktsuche", t:"erkennt Mails im Ordner", k:"geplant", f:["kunde"]},
+  {a:"produktsuche", b:"weclapp", t:"Artikel & Preise (API)", f:["tools"], bog:-30},
+  {a:"produktsuche", b:"weclapp", t:"legt Angebot · Auftrag · AB an", k:"geplant", f:["kunde"], bog:35},
+  {a:"weclapp", b:"kunden", t:"Angebot · AB · Lieferschein · Rechnung", k:"geplant", f:["kunde"], bog:-110},
+  {a:"weclapp", b:"hersteller", t:"Bestellung", k:"geplant", f:["kunde"], bog:-40},
+  {a:"hersteller", b:"outlook", t:"Bestellbestätigung", f:["kunde"]},
+  {a:"hersteller", b:"weclapp", t:"Ware → Wareneingang", f:["kunde"], bog:150},
+  {a:"weclapp", b:"spedition", t:"Frachtanfrage (PLZ, Gewicht)", k:"geplant", f:["kunde"], bog:-60},
+  {a:"spedition", b:"weclapp", t:"Frachtpreis → Rechnung", k:"geplant", f:["kunde"], bog:-60},
+  {a:"hersteller", b:"converter", t:"Datenblätter (PDF)", f:["daten"]},
+  {a:"converter", b:"homepage", t:"EPS-Datenblätter", f:["daten"], bog:-90},
+  {a:"converter", b:"weclapp", t:"Datenblätter je Artikel", k:"geplant", f:["daten"], bog:40},
+  {a:"selectline", b:"export", t:"Export", k:"migration", f:["daten"]},
+  {a:"export", b:"weclapp", t:"Import-Paket", k:"migration", f:["daten"]},
+  {a:"export", b:"konfigurator", t:"Gerätedaten (geraete.json)", k:"migration", f:["daten"], bog:-70},
+  {a:"weclapp", b:"konfigurator", t:"Gerätedaten direkt", k:"geplant", f:["daten"], bog:-40},
+  {a:"apollo", b:"smartlead", t:"Leads"},
+  {a:"smartlead", b:"kunden", t:"Kaltakquise · Katalog"},
+  {a:"teams", b:"kunden", t:"Geschäftscalls"},
+  {a:"agentur", b:"homepage", t:"Relaunch"},
+  {a:"docker", b:"konfigurator", t:"Test vor Live-Gang", f:["tools"]},
+  {a:"github", b:"produktsuche", t:"Updates · Checkliste", f:["tools"], bog:60},
+  {a:"github", b:"homescreen", t:"Updates", f:["tools"], bog:90},
+  {a:"github", b:"converter", t:"Updates", f:["tools"], bog:60},
+  {a:"claude", b:"github", t:"entwickelt Code", f:["tools"]},
+  {a:"claude", b:"export", t:"bereitet Daten auf", f:["daten","tools"], bog:-40},
+  ...["outlook","teams","weclapp","homepage","selectline","produktsuche","converter","claude"].map(z => ({a:"homescreen", b:z, t:"startet", k:"start"})),
+];
+// st: "läuft" | "geplant" | "teils"
+const TOUR = [
+  {t:"Anfrage über die Homepage", st:"teils", k:["kunden","homepage","konfigurator","outlook"], e:[["kunden","homepage"],["homepage","konfigurator"],["homepage","outlook"],["konfigurator","outlook"]],
+   d:"Der Kunde fragt über das Shopmodul bzw. den Konfigurator an. Die Anfrage kommt in einem festen Format (EPS-Anfrage: Textblock + JSON) im Postfach an."},
+  {t:"In den Anfrage-Ordner ziehen", st:"läuft", k:["outlook","kunden"], e:[["kunden","outlook"]],
+   d:"Wir ziehen die Mail in Outlook in den passenden Ordner. Der Ordner sagt dem Tool, um welche Art Vorgang es sich handelt."},
+  {t:"Angebot in Weclapp anlegen", st:"geplant", k:["outlook","produktsuche","weclapp"], e:[["outlook","produktsuche"],["produktsuche","weclapp"]],
+   d:"Der EPS-Connector erkennt die Anfrage, findet die passenden Geräte und legt in Weclapp das Angebot an – als „Angebot für Kunden“ oder „Angebot für Interessenten“."},
+  {t:"Angebot an den Kunden", st:"geplant", k:["weclapp","kunden"], e:[["weclapp","kunden"]],
+   d:"Das fertige Angebot geht direkt aus Weclapp per E-Mail an den Kunden – mit eurer Absenderadresse."},
+  {t:"Bestellung kommt", st:"läuft", k:["kunden","outlook"], e:[["kunden","outlook"]],
+   d:"Bestellt der Kunde, gleiches Vorgehen: Mail in den passenden Ordner (Bestellungen) verschieben."},
+  {t:"Auftrag in Weclapp", st:"geplant", k:["outlook","produktsuche","weclapp"], e:[["outlook","produktsuche"],["produktsuche","weclapp"]],
+   d:"Der EPS-Connector erkennt die Bestellung und übermittelt die Daten an Weclapp – der Kundenauftrag entsteht."},
+  {t:"Lieferantenbestellung + Eingangsbestätigung", st:"geplant", k:["weclapp","hersteller","kunden"], e:[["weclapp","hersteller"],["weclapp","kunden"]],
+   d:"Weclapp erstellt daraus die Bestellung beim Lieferanten und die Auftragseingangsbestätigung für den Kunden. Ein Klick auf „Senden“ – beide gehen direkt aus Weclapp raus."},
+  {t:"Bestellbestätigung vom Lieferanten", st:"teils", k:["hersteller","outlook"], e:[["hersteller","outlook"]],
+   d:"Die Bestätigung des Lieferanten kommt per Mail und wird in den passenden Outlook-Ordner verschoben."},
+  {t:"Auftragsbestätigung an den Kunden", st:"geplant", k:["outlook","produktsuche","weclapp","kunden"], e:[["outlook","produktsuche"],["produktsuche","weclapp"],["weclapp","kunden"]],
+   d:"Der EPS-Connector übermittelt die Bestätigung (Termin) an Weclapp. Weclapp erstellt die Auftragsbestätigung zum Versand."},
+  {t:"Wareneingang buchen", st:"läuft", k:["hersteller","weclapp"], e:[["hersteller","weclapp"]],
+   d:"Die Ware ist da: Wareneingang in Weclapp buchen."},
+  {t:"Lieferschein, Fracht und Rechnung", st:"geplant", k:["weclapp","spedition","kunden"], e:[["weclapp","spedition"],["spedition","weclapp"],["weclapp","kunden"]],
+   d:"Weclapp erstellt Lieferschein und Rechnung. Verpackung/Fracht nach Formel: 1 kg = 1 €, mindestens 8 €. Beim Lieferschein geht eine Frachtanfrage an Dachser bzw. die gespeicherten Speditionen (unsere PLZ → Kunden-PLZ); deren Antwort liefert die Frachtkosten für die Rechnung."},
+  {t:"Woher die Produktdaten kommen", st:"teils", k:["selectline","export","weclapp","konfigurator"], e:[["selectline","export"],["export","weclapp"],["export","konfigurator"]],
+   d:"Zum Schluss der Hintergrund: Die Artikeldaten stammen aus SelectLine, werden exportiert, aufbereitet und nach Weclapp importiert; der Konfigurator bekommt daraus seine Gerätedaten."},
+];
+
+// ------------------------------------------------------------ Darstellung
+const NS = "http://www.w3.org/2000/svg", W = 206, H = 62;
+const svg = document.getElementById("karte"), welt = document.getElementById("welt");
+const K = Object.fromEntries(KNOTEN.map(k => [k.id, k]));
+const el = (tag, at = {}, eltern = welt) => { const e = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(at)) e.setAttribute(a, v); eltern.appendChild(e); return e; };
+let ruf = () => Promise.resolve();
+if (window.qt && window.QWebChannel) {
+  const bereit = new Promise(ok => new QWebChannel(qt.webChannelTransport, ch => ok(ch.objects.eps)));
+  ruf = (n, ...a) => bereit.then(b => new Promise(ok => b[n](...a, ok)));
+}
+
+CLUSTER.forEach(c => {
+  const g = el("g", {class: "cluster"});
+  el("rect", {x: c.x, y: c.y, width: c.w, height: c.h, fill: c.f, rx: 26}, g);
+  el("text", {x: c.x + 22, y: c.y + 30, fill: c.c}, g).textContent = c.t;
+});
+
+function rand(k, zx, zy) {                       // Punkt auf dem Kartenrand in Richtung (zx, zy)
+  const dx = zx - k.x, dy = zy - k.y, s = Math.min((W / 2 + 6) / Math.abs(dx || 1e-9), (H / 2 + 6) / Math.abs(dy || 1e-9));
+  return [k.x + dx * s, k.y + dy * s];
+}
+const kantenG = el("g");
+KANTEN.forEach(e => {
+  const A = K[e.a], B = K[e.b], bog = e.bog || 0;
+  const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+  const cx = mx - (B.y - A.y) / len * bog, cy = my + (B.x - A.x) / len * bog;
+  const [ax, ay] = rand(A, cx, cy), [bx, by] = rand(B, cx, cy);
+  const d = `M${ax},${ay} Q${cx},${cy} ${bx},${by}`;
+  const g = el("g", {class: "kante " + (e.k || "")}, kantenG);
+  e.g = g;
+  el("path", {d, class: "linie", "marker-end": e.k === "start" ? "" : "url(#pfeil)"}, g);
+  el("path", {d, class: "fluss"}, g);
+  const tx = (ax + 2 * cx + bx) / 4, ty = (ay + 2 * cy + by) / 4;
+  if (e.k !== "start") { const t = el("text", {x: tx, y: ty + 4, "text-anchor": "middle"}, g); t.textContent = e.t; }
+});
+KNOTEN.forEach(k => {
+  const g = el("g", {class: "knoten" + (k.zentral ? " zentral" : ""), transform: `translate(${k.x - W / 2},${k.y - H / 2})`});
+  el("rect", {width: W, height: H, rx: 16}, g);
+  el("text", {x: 16, y: 39, class: "sym"}, g).textContent = k.s;
+  el("text", {x: 50, y: 28, class: "nm"}, g).textContent = k.n;
+  el("text", {x: 50, y: 45, class: "rl"}, g).textContent = k.r;
+  g.onclick = ev => { ev.stopPropagation(); waehlen(k.id); };
+  k.g = g;
+});
+
+// ------------------------------------------------------------ Auswahl, Filter, Rundgang
+const info = document.getElementById("info");
+function hell(knoten, kanten, leise = false) {
+  svg.classList.toggle("fokus", !!knoten);
+  svg.classList.toggle("leise", leise);
+  KNOTEN.forEach(k => k.g.classList.toggle("hell", !!knoten && knoten.includes(k.id)));
+  KANTEN.forEach(e => e.g.classList.toggle("hell", !!kanten && kanten.includes(e)));
+}
+function standardInfo() {
+  info.innerHTML = `<div class="rolle">Übersicht</div><h3>So hängt bei EPS alles zusammen</h3>
+    <p>${KNOTEN.length} Programme und Partner, ${KANTEN.filter(e => e.k !== "start").length} Verbindungen. Im Zentrum steht <b>Weclapp</b> als Warenwirtschaft.</p>
+    <p>Wähle oben einen Bereich, klicke auf ein Element oder starte den <b>Rundgang</b>.</p>`;
+}
+function waehlen(id) {
+  stopTour(false);
+  KNOTEN.forEach(k => k.g.classList.toggle("gewaehlt", k.id === id));
+  const k = K[id], ks = KANTEN.filter(e => e.a === id || e.b === id);
+  hell([id, ...ks.map(e => e.a === id ? e.b : e.a)], ks);
+  const zeile = e => { const raus = e.a === id, o = K[raus ? e.b : e.a];
+    return `<li data-id="${o.id}"><span class="pf">${raus ? "→" : "←"}</span><span><b>${o.n}</b> · ${e.t}${e.k === "geplant" ? '<span class="gp">geplant</span>' : ""}</span></li>`; };
+  info.innerHTML = `<div style="font-size:30px">${k.s}</div><h3>${k.n}</h3><div class="rolle">${k.r}</div><p>${k.d}</p>
+    ${ks.length ? `<ul>${ks.filter(e => e.k !== "start").map(zeile).join("")}</ul>` : ""}
+    ${k.app ? `<button class="oeffnen" id="auf">${k.n} öffnen</button>` : ""}`;
+  info.querySelectorAll("li").forEach(li => li.onclick = () => waehlen(li.dataset.id));
+  const auf = document.getElementById("auf"); if (auf) auf.onclick = () => ruf("oeffneApp", k.app);
+}
+function filtern(f) {
+  document.querySelectorAll(".chip[data-f]").forEach(c => c.classList.toggle("an", c.dataset.f === f));
+  KNOTEN.forEach(k => k.g.classList.remove("gewaehlt"));
+  stopTour(false);
+  if (f === "alle") { hell(null, null); return standardInfo(); }
+  const ks = KANTEN.filter(e => (e.f || []).includes(f));
+  hell(KNOTEN.filter(k => k.f.includes(f)).map(k => k.id), ks, true);
+  const T = {kunde: ["Kundenweg", "Von der Anfrage bis zur Rechnung: Mails landen im passenden Outlook-Ordner, der EPS-Connector erkennt sie und legt die Vorgänge in Weclapp an, Belege verschickt Weclapp direkt. Der Rundgang zeigt die 11 Schritte einzeln."],
+    daten: ["Produktdaten", "Woher Artikel, Gerätedaten und Datenblätter kommen – und wohin sie fließen. Orange: der Umzug von SelectLine nach Weclapp."],
+    tools: ["Eigene Tools", "Selbst entwickelte Programme, wie sie gebaut, getestet und per Update verteilt werden."]}[f];
+  info.innerHTML = `<div class="rolle">Bereich</div><h3>${T[0]}</h3><p>${T[1]}</p>`;
+}
+document.querySelectorAll(".chip[data-f]").forEach(c => c.onclick = () => filtern(c.dataset.f));
+document.getElementById("texte").onclick = e => { e.target.classList.toggle("an"); svg.classList.toggle("zeig-text"); };
+svg.onclick = () => { if (!tourAn) filtern("alle"); };
+
+const tourBox = document.getElementById("tour"); let tourAn = false, schritt = 0;
+function zeigeSchritt() {
+  const s = TOUR[schritt];
+  const ks = KANTEN.filter(e => s.e.some(([a, b]) => e.a === a && e.b === b));
+  hell(s.k, ks);
+  const ST = {"läuft": ["läuft heute", "#3F8D68", "#E6F4EC"], "geplant": ["geplant", "#B07A2A", "#FBF1E1"], "teils": ["teilweise umgesetzt", "#4A6FA5", "#E8EFF8"]}[s.st] || ["", "", ""];
+  tourBox.innerHTML = `<div class="schritt">Ablauf · Schritt ${schritt + 1} von ${TOUR.length}</div><h3>${s.t}</h3>
+    <div style="margin:2px 0 10px"><span style="font-size:11.5px;font-weight:600;color:${ST[1]};background:${ST[2]};border-radius:7px;padding:2px 8px">${ST[0]}</span></div><p>${s.d}</p>
+    <div class="knoepfe"><button id="zur" ${schritt ? "" : "disabled"}>← Zurück</button><button class="vor" id="vor">${schritt < TOUR.length - 1 ? "Weiter →" : "Fertig"}</button><button id="ende">Beenden</button></div>`;
+  document.getElementById("zur").onclick = () => { schritt--; zeigeSchritt(); };
+  document.getElementById("vor").onclick = () => { if (schritt < TOUR.length - 1) { schritt++; zeigeSchritt(); } else stopTour(true); };
+  document.getElementById("ende").onclick = () => stopTour(true);
+}
+function stopTour(reset) {
+  if (!tourAn) return; tourAn = false; tourBox.hidden = true; info.hidden = false;
+  document.getElementById("tourKnopf").textContent = "▶ Ablauf Anfrage → Rechnung";
+  if (reset) { hell(null, null); standardInfo(); }
+}
+document.getElementById("tourKnopf").onclick = ev => {
+  ev.stopPropagation();
+  if (tourAn) return stopTour(true);
+  filtern("alle"); KNOTEN.forEach(k => k.g.classList.remove("gewaehlt"));
+  tourAn = true; schritt = 0; tourBox.hidden = false; info.hidden = true;
+  ev.target.textContent = "■ Rundgang beenden"; zeigeSchritt();
+};
+document.addEventListener("keydown", e => {
+  if (!tourAn) return;
+  if (e.key === "ArrowRight" && schritt < TOUR.length - 1) { schritt++; zeigeSchritt(); }
+  if (e.key === "ArrowLeft" && schritt > 0) { schritt--; zeigeSchritt(); }
+  if (e.key === "Escape") stopTour(true);
+});
+
+// ------------------------------------------------------------ Zoom & Verschieben
+let vb = [0, 0, 1450, 860];
+const setVb = () => svg.setAttribute("viewBox", vb.join(" "));
+function zoom(f, cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2) {
+  const w = Math.min(2100, Math.max(500, vb[2] * f)), h = w * 860 / 1450;
+  vb = [cx - (cx - vb[0]) * w / vb[2], cy - (cy - vb[1]) * h / vb[3], w, h]; setVb();
+}
+svg.addEventListener("wheel", e => { e.preventDefault(); const p = svg.getBoundingClientRect();
+  zoom(e.deltaY > 0 ? 1.1 : 0.9, vb[0] + (e.clientX - p.left) / p.width * vb[2], vb[1] + (e.clientY - p.top) / p.height * vb[3]); }, {passive: false});
+let zug = null;
+svg.addEventListener("pointerdown", e => { if (e.target.closest(".knoten")) return; zug = {x: e.clientX, y: e.clientY, vb: [...vb], weg: 0}; });
+window.addEventListener("pointermove", e => { if (!zug) return; const p = svg.getBoundingClientRect(), s = vb[2] / p.width;
+  zug.weg = Math.hypot(e.clientX - zug.x, e.clientY - zug.y);
+  vb[0] = zug.vb[0] - (e.clientX - zug.x) * s; vb[1] = zug.vb[1] - (e.clientY - zug.y) * s; setVb(); });
+window.addEventListener("pointerup", () => { if (zug && zug.weg > 4) svg.addEventListener("click", e => e.stopImmediatePropagation(), {capture: true, once: true}); zug = null; });
+document.getElementById("zPlus").onclick = () => zoom(0.85);
+document.getElementById("zMinus").onclick = () => zoom(1.18);
+document.getElementById("zReset").onclick = () => { vb = [0, 0, 1450, 860]; setVb(); };
+
+standardInfo();
+</script></body></html>

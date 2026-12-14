@@ -300,3 +300,22 @@ def test_optin_liste_nur_prio_1_prio_0_ist_sperre(tmp_path):
     assert [x[0] for x in ok[1:]] == ["eva@pichler.de"] and ok[1][4:6] == ["Kunde", "10004"] and "EPS" in ok[1][7]
     assert sorted(x[0] for x in lies("Newsletter-Sperre.csv")[1:]) == ["max@pichler.de", "zwie@pichler.de"]
     assert [x[0] for x in lies("Optin-Ausgeschlossen.csv")[1:]] == ["kein Interesse"]
+
+
+def test_mails_pruefen_liest_nur_und_fasst_zusammen():
+    from eps_produktsuche.weclapp import Weclapp
+    aufrufe = []
+
+    def t(methode, pfad, params=None, daten=None):
+        aufrufe.append((methode, pfad))
+        if pfad == "/archivedEmail/count":
+            return {"result": 2}
+        return {"result": [{"id": "1", "subject": "Anfrage 0-30V", "fromAddress": "kunde@firma.de",
+                            "sentDate": 1765700000000, "attachments": [{"name": "EPS-Anfrage.json"}]},
+                           {"id": "2", "subject": "Bestellung"}]}
+    d = Weclapp(t).mails_pruefen()
+    assert all(m == "GET" for m, _ in aufrufe)
+    assert d["anzahl"] == 2 and len(d["uebersicht"]) == 2
+    z = d["uebersicht"][0]
+    assert z["betreff"] == "Anfrage 0-30V" and z["von"] == "kunde@firma.de" and "EPS-Anfrage.json" in z["anhaenge"]
+    assert z["datum"].startswith("2025-")

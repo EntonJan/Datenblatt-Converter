@@ -525,6 +525,8 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
         TH.knopf(wk, "Verbindung testen", self.verbindung_testen, height=32).pack(side="left", padx=(8, 0))
         TH.knopf(wk, "Diagnose speichern …", self.diagnose_speichern, height=32).pack(side="left", padx=(8, 0))
         self._zeile(g, "Zugang", "Token liegt nur in der Windows-Anmeldeinformationsverwaltung", wk)
+        self._zeile(g, "E-Mails aus Weclapp", "Test: Kann der EPS-Connector Mails aus Weclapp lesen? Nur lesen, ändert nichts",
+                    TH.knopf(g, "Weclapp-Mails prüfen …", self.mails_pruefen, height=32))
         self._zeile(g, "Technische Werte", "eps_-Werte aus Weclapp-eps-Werte.csv in die Artikel schreiben – erst Vorschau, "
                                            "dann Einzeltest; geschrieben wird nur nach Klick",
                     TH.knopf(g, "Werte schreiben …", self.werte_schreiben, height=32))
@@ -687,6 +689,53 @@ class EinstellungenSeite(ctk.CTkScrollableFrame):
                 return
             Path(pfad).write_text(json.dumps(daten, ensure_ascii=False, indent=1), encoding="utf-8")
             self.weclapp_status.configure(text=f"Diagnose gespeichert: {pfad}")
+        weclapp_dialog._hintergrund(self, arbeit, fertig)
+
+    def mails_pruefen(self):
+        """Test: archivierte E-Mails über die Weclapp-Schnittstelle lesen, Übersicht anzeigen, auf Wunsch speichern."""
+        import json
+        from tkinter import filedialog
+        from . import weclapp_dialog
+        from .einstellungen import Einstellungen
+        e = Einstellungen(weclapp_adresse=self.weclapp.get().strip())
+        if not e.weclapp_adresse:
+            messagebox.showinfo("Weclapp", "Erst die Weclapp-Adresse eintragen.", parent=self)
+            return
+        self.weclapp_status.configure(text="Lese E-Mails aus Weclapp …")
+
+        def arbeit():
+            return weclapp_dialog.verbindung(e, self.app.geraete).mails_pruefen()
+
+        def fertig(daten, fehler):
+            if fehler:
+                self.weclapp_status.configure(text=str(fehler))
+                return
+            text = [f"Abrufbare E-Mails laut Schnittstelle: {daten['anzahl']}"]
+            if daten["fehler"]:
+                text.append(f"Fehler beim Lesen: {daten['fehler']}")
+            for z in daten["uebersicht"]:
+                text.append(f"\n{z['datum']}  ·  {z['von'] or '–'}\n   {z['betreff'] or '(ohne Betreff)'}"
+                            + (f"\n   Ordner: {z['ordner']}" if z["ordner"] else "")
+                            + (f"\n   Anhänge: {z['anhaenge']}" if z["anhaenge"] else ""))
+            if daten["felder"]:
+                text.append("\nFelder je Mail: " + ", ".join(daten["felder"]))
+            self.weclapp_status.configure(text=f"{len(daten['uebersicht'])} E-Mails gelesen.")
+            fenster = ctk.CTkToplevel(self)
+            fenster.title("E-Mails aus Weclapp (Test)")
+            fenster.geometry("720x560")
+            feld = ctk.CTkTextbox(fenster, wrap="word")
+            feld.pack(fill="both", expand=True, padx=12, pady=(12, 6))
+            feld.insert("1.0", "\n".join(text))
+            feld.configure(state="disabled")
+
+            def speichern():
+                pfad = filedialog.asksaveasfilename(parent=fenster, defaultextension=".json",
+                                                    initialfile="weclapp-mails-test.json", filetypes=[("JSON", "*.json")])
+                if pfad:
+                    Path(pfad).write_text(json.dumps(daten, ensure_ascii=False, indent=1), encoding="utf-8")
+                    self.weclapp_status.configure(text=f"Gespeichert: {pfad}")
+            TH.knopf(fenster, "Rohdaten speichern …", speichern, height=32).pack(pady=(0, 12))
+            fenster.after(100, fenster.lift)
         weclapp_dialog._hintergrund(self, arbeit, fertig)
 
     def waehlen(self, var: tk.StringVar):
