@@ -148,19 +148,35 @@ def uebernehmen(ziel: Path, pid: int, quelle: Path | None = None, warten: float 
     ende = time.time() + warten
     while _laeuft(pid) and time.time() < ende:
         time.sleep(0.5)
-    for _ in range(20):                                         # Dateien können kurz gesperrt sein
+    ok = False
+    for _ in range(60):                                         # Dateien können noch gesperrt sein (WebEngine, Virenscanner)
         try:
-            for p in list(ziel.iterdir()):
-                shutil.rmtree(p) if p.is_dir() else p.unlink()
+            # Nichts vorher löschen: neue Dateien überschreiben die alten. Scheitert es, bleibt die alte Version lauffähig.
             shutil.copytree(quelle, ziel, dirs_exist_ok=True)
+            ok = True
             break
-        except OSError:
+        except (OSError, shutil.Error):
             time.sleep(1)
-    else:
-        return False
+    if ok:
+        _veraltete_entfernen(quelle, ziel)
     if starten:
-        _starten(ziel / EXE, "--aufraeumen", str(quelle))
-    return True
+        if ok and (ziel / EXE).exists():
+            _starten(ziel / EXE, "--aufraeumen", str(quelle))
+        elif (ziel / EXE).exists():
+            _starten(ziel / EXE)                                # Übernahme gescheitert: alte Version wieder öffnen
+        else:
+            _starten(quelle / EXE)                              # Notfall: neue Version aus dem Update-Ordner
+    return ok
+
+
+def _veraltete_entfernen(quelle: Path, ziel: Path) -> None:
+    """Nach erfolgreicher Übernahme: Dateien der alten Version entfernen, die es in der neuen nicht mehr gibt (best effort)."""
+    for p in sorted(ziel.rglob("*"), key=lambda x: len(x.parts), reverse=True):
+        if not (quelle / p.relative_to(ziel)).exists():
+            try:
+                shutil.rmtree(p) if p.is_dir() else p.unlink()
+            except OSError:
+                pass
 
 
 def aufraeumen(neu: Path, versuche: int = 20) -> None:
