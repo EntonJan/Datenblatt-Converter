@@ -82,47 +82,59 @@ def test_entpacken_und_zip_slip(tmp_path):
     with zipfile.ZipFile(z, "w") as f:
         f.writestr("EPS-Homescreen/EPS-Homescreen.exe", "neu")
         f.writestr("EPS-Homescreen/_internal/x.txt", "neu")
-    assert U.entpacken(z, tmp_path) == tmp_path / U.NEU / "EPS-Homescreen"
+    assert U.entpacken(z, tmp_path) == tmp_path / U.ENTPACKEN / "EPS-Homescreen"
     with zipfile.ZipFile(z, "w") as f:
         f.writestr("../boese.exe", "x")
     with pytest.raises(IOError):
         U.entpacken(z, tmp_path)
 
 
-def test_uebernehmen_ersetzt_inhalt_und_raeumt_auf(tmp_path):
-    alt = _app(tmp_path / "EPS-Homescreen", "alt")
-    (alt / "_internal" / "veraltet.txt").write_text("weg")
-    neu = _app(tmp_path / U.NEU / "EPS-Homescreen", "neu")
-    tot = 999999                                                   # Prozess gibt es nicht
-    assert U.uebernehmen(alt, tot, quelle=neu, warten=1, starten=False)
-    assert (alt / "EPS-Homescreen.exe").read_text() == "neu" and not (alt / "_internal" / "veraltet.txt").exists()
-    U.aufraeumen(neu, versuche=1)
-    assert not (tmp_path / U.NEU).exists() and alt.exists()
+def test_vorbereiten_legt_eigenen_versionsordner_an(tmp_path, monkeypatch):
+    laufend = _app(tmp_path / U.NEU / "EPS-Homescreen", "0.3.0")          # wie auf dem PC: läuft aus „…-neu“
+    def laden(url, ziel, fortschritt=None):
+        with zipfile.ZipFile(ziel, "w") as f:
+            f.writestr("EPS-Homescreen/EPS-Homescreen.exe", "0.3.1")
+            f.writestr("EPS-Homescreen/_internal/x.txt", "0.3.1")
+        return ziel
+    monkeypatch.setattr(U, "herunterladen", laden)
+    exe = U.vorbereiten({"version": "0.3.1", "url": "x"}, ordner=laufend)
+    assert exe == tmp_path / "EPS-Homescreen-v0.3.1" / "EPS-Homescreen.exe" and exe.read_text() == "0.3.1"
+    assert (laufend / "EPS-Homescreen.exe").read_text() == "0.3.0"         # laufende Version unangetastet
+    assert not (tmp_path / U.ENTPACKEN).exists() and not (tmp_path / "EPS-Homescreen-Update.zip").exists()
 
 
-def test_uebernehmen_laesst_alte_version_bei_sperre_stehen(tmp_path, monkeypatch):
+def test_uebernehmen_von_alter_version_kopiert_in_versionsordner(tmp_path, monkeypatch):
     alt = _app(tmp_path / "EPS-Homescreen", "alt")
     neu = _app(tmp_path / U.NEU / "EPS-Homescreen", "neu")
-    def gesperrt(*a, **k):
-        raise PermissionError("gesperrt")
-    monkeypatch.setattr(U.shutil, "copytree", gesperrt)
-    monkeypatch.setattr(U.time, "sleep", lambda s: None)
     gestartet = []
     monkeypatch.setattr(U, "_starten", lambda exe, *a: gestartet.append((exe, a)))
-    assert not U.uebernehmen(alt, 999999, quelle=neu, warten=0)
-    assert (alt / "EPS-Homescreen.exe").read_text() == "alt"          # alte Version bleibt lauffähig
-    assert gestartet == [(alt / "EPS-Homescreen.exe", ())]
+    ziel = U.uebernehmen(alt, 999999, quelle=neu, warten=0)
+    assert ziel == tmp_path / f"EPS-Homescreen-v{U.__version__}" and (ziel / "EPS-Homescreen.exe").read_text() == "neu"
+    assert (alt / "EPS-Homescreen.exe").read_text() == "alt"               # nichts überschrieben
+    assert gestartet == [(ziel / "EPS-Homescreen.exe", ("--nach-update", str(alt), "0"))]
 
 
-def test_uebernehmen_fasst_fremde_ordner_nicht_an(tmp_path):
+def test_nach_update_raeumt_nur_alte_versionen_weg(tmp_path):
+    eigen = _app(tmp_path / f"EPS-Homescreen-v{U.__version__}", "neu")
+    aelter = _app(tmp_path / "EPS-Homescreen-v0.0.1", "alt")
+    neuer = _app(tmp_path / "EPS-Homescreen-v99.0.0", "zukunft")
+    alt = _app(tmp_path / "EPS-Homescreen", "alt")
+    rest = _app(tmp_path / U.NEU / "EPS-Homescreen", "rest")
     fremd = tmp_path / "Dokumente"
     fremd.mkdir()
     (fremd / "wichtig.docx").write_text("x")
-    neu = _app(tmp_path / U.NEU / "EPS-Homescreen", "neu")
-    assert not U.uebernehmen(fremd, 999999, quelle=neu, warten=1, starten=False)
+    weg = U.nach_update(alt, 0, eigen=eigen, warten=0, versuche=1)
+    assert sorted(weg) == sorted(["EPS-Homescreen-v0.0.1", "EPS-Homescreen", U.NEU])
+    assert eigen.exists() and neuer.exists() and fremd.exists() and not aelter.exists() and not rest.exists()
+
+
+def test_nach_update_loescht_keinen_fremden_alten_ordner(tmp_path):
+    eigen = _app(tmp_path / f"EPS-Homescreen-v{U.__version__}", "neu")
+    fremd = tmp_path / "Dokumente"
+    fremd.mkdir()
+    (fremd / "wichtig.docx").write_text("x")
+    U.nach_update(fremd, 0, eigen=eigen, warten=0, versuche=1)
     assert (fremd / "wichtig.docx").exists()
-    U.aufraeumen(fremd, versuche=1)                                # falscher Name → nichts löschen
-    assert fremd.exists()
 
 
 def test_neueste_exe(tmp_path):
@@ -130,3 +142,12 @@ def test_neueste_exe(tmp_path):
         (tmp_path / n).write_text("x")
     assert K.neueste_exe(tmp_path, "EPS-Produktsuche-v*.exe").name == "EPS-Produktsuche-v1.10.1.exe"
     assert K.neueste_exe(tmp_path / "fehlt", "*.exe") is None
+
+
+def test_dock_zeigt_drei_zuletzt_genutzte_programme():
+    z = K.merken(K.merken([], "chrome"), "selectline")
+    assert z == ["selectline", "chrome"] and K.merken(z, "chrome")[0] == "chrome"
+    progs = [a for a in K.dock_apps(z) if a["gruppe"] == "Programme"]
+    sichtbar = [a["id"] for a in progs if not a["mehr"]]
+    assert sichtbar[:2] == ["selectline", "chrome"] and len(sichtbar) == 3
+    assert sum(a["mehr"] for a in progs) == len(progs) - 3

@@ -93,6 +93,7 @@ class Einstellungen:
     claude_leiste: bool = True
     claude_breite: int = 440
     auto_update: bool = True
+    zuletzt: list = field(default_factory=list)          # zuletzt gestartete Programme (IDs, neueste zuerst)
 
     @classmethod
     def laden(cls, ordner: Path = DATEN) -> "Einstellungen":
@@ -110,6 +111,22 @@ class Einstellungen:
             os.replace(tmp, Path(ordner) / "einstellungen.json")
         except OSError:
             pass
+
+
+def merken(zuletzt: list, app_id: str, laenge: int = 10) -> list:
+    return ([app_id] + [z for z in zuletzt if z != app_id])[:laenge]
+
+
+def dock_apps(zuletzt: list, sichtbar: int = 3) -> list[dict]:
+    """App-Liste für die Leiste: Programme nach „zuletzt genutzt“ sortiert, nur die ersten `sichtbar` direkt,
+    der Rest mit „mehr“: True (kommt ins Aufklappmenü)."""
+    progs = [a for a in APPS if a["gruppe"] == "Programme"]
+    rang = {z: i for i, z in enumerate(zuletzt)}
+    reihe = {a["id"]: i for i, a in enumerate(progs)}
+    progs.sort(key=lambda a: (rang.get(a["id"], 99), reihe[a["id"]]))
+    mehr = {a["id"] for a in progs[sichtbar:]}
+    andere = [a for a in APPS if a["gruppe"] != "Programme"]
+    return andere + [{**a, "mehr": a["id"] in mehr} for a in progs]
 
 
 def neueste_exe(ordner: Path, muster: str) -> Path | None:

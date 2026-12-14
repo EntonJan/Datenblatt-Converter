@@ -96,6 +96,7 @@ class Bruecke(QObject):
     """Wird den HTML-Seiten als „eps“ bereitgestellt."""
 
     neustart = Signal()
+    appsGeaendert = Signal()
 
     def __init__(self, fenster: "Fenster"):
         super().__init__()
@@ -106,7 +107,7 @@ class Bruecke(QObject):
 
     @Slot(result=str)
     def apps(self):
-        return json.dumps(K.APPS, ensure_ascii=False)
+        return json.dumps(K.dock_apps(self.f.einst.zuletzt), ensure_ascii=False)
 
     @Slot(result=str)
     def ordner(self):
@@ -115,6 +116,10 @@ class Bruecke(QObject):
     @Slot(str)
     def oeffneApp(self, app_id):
         self.f.app_oeffnen(app_id)
+
+    @Slot()
+    def programmeMenue(self):
+        self.f.programme_menue()
 
     @Slot(str, result=str)
     def liste(self, pfad):
@@ -371,6 +376,12 @@ class Fenster(QMainWindow):
         if not a:
             return
         art, ziel = a["art"], a.get("ziel", "")
+        if a["gruppe"] == "Programme":
+            neu = K.merken(self.einst.zuletzt, app_id)
+            if neu != self.einst.zuletzt:
+                self.einst.zuletzt = neu
+                self.einst.speichern()
+                self.bruecke.appsGeaendert.emit()
         if art == "start":
             self.reiter.setCurrentIndex(0)
         elif art == "karte":
@@ -406,6 +417,19 @@ class Fenster(QMainWindow):
         w = self.reiter.currentWidget()
         if isinstance(w, QWebEngineView):
             w.reload()
+
+    def programme_menue(self):
+        from PySide6.QtGui import QCursor
+        from PySide6.QtWidgets import QMenu
+        m = QMenu(self)
+        m.setStyleSheet("QMenu{background:#FFFFFF;border:1px solid #E1E6EE;border-radius:12px;padding:6px}"
+                        "QMenu::item{padding:8px 26px 8px 12px;border-radius:8px;color:#24303F;font-size:13px}"
+                        "QMenu::item:selected{background:#E8EFF8;color:#4A6FA5}")
+        for a in K.dock_apps(self.einst.zuletzt):
+            if a.get("mehr"):
+                ic = QIcon(str(WEB / "eps.png")) if a.get("ico") == "eps" else QIcon()
+                m.addAction(ic, a["titel"], lambda i=a["id"]: self.app_oeffnen(i))
+        m.exec(QCursor.pos())
 
     def claude_umschalten(self):
         self.claude_box.setVisible(not self.claude_box.isVisible())
@@ -445,16 +469,27 @@ def main(argv=None) -> int:
     if "--selbsttest" in argv:
         i = argv.index("--selbsttest")
         return selbsttest(argv[i + 1] if len(argv) > i + 1 else ".")
-    if "--uebernehmen" in argv:                     # neue Version ersetzt den alten Programmordner, dann Ende
+    if "--uebernehmen" in argv:                     # Aufruf durch alte Version (≤ 0.3.0): in eigenen Versionsordner kopieren
         i = argv.index("--uebernehmen")
         return 0 if U.uebernehmen(Path(argv[i + 1]), int(argv[i + 2])) else 1
+    if "--nach-update" in argv:                     # alte Version(en) wegräumen, Verknüpfung + Autostart umbiegen
+        i = argv.index("--nach-update")
+        alt, pid = Path(argv[i + 1]), int(argv[i + 2])
+
+        def nachher():
+            U.nach_update(alt, pid)
+            exe = Path(sys.executable)
+            U.verknuepfung_setzen(K.DESKTOP / "EPS-Homescreen.lnk", exe)
+            if K.Einstellungen.laden().autostart:
+                K.autostart_setzen(True, str(exe))
+        threading.Thread(target=nachher, daemon=True).start()
     if "--aufraeumen" in argv:
         i = argv.index("--aufraeumen")
         threading.Thread(target=U.aufraeumen, args=(Path(argv[i + 1]),), daemon=True).start()
     QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(argv)
     app.setApplicationName("EPS-Homescreen")
-    f = Fenster(aktualisiert="--aufraeumen" in argv)
+    f = Fenster(aktualisiert="--aufraeumen" in argv or "--nach-update" in argv)
     f.resize(1500, 900)
     f.showFullScreen() if f.einst.vollbild else f.showMaximized()
     return app.exec()
