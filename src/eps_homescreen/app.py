@@ -19,7 +19,8 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon, QKeySequence
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox, QSplitter, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QMessageBox, QSplitter, QTabWidget, QToolButton,
+                               QVBoxLayout, QWidget)
 
 from . import __version__, aktualisierung as U, konfig as K
 
@@ -39,6 +40,9 @@ QTabBar::tab:hover{background:rgba(255,255,255,.75)}
 QTabBar::tab:selected{background:#FFFFFF;color:#24303F;font-weight:600;border:1px solid rgba(36,48,63,.08)}
 QTabBar::close-button{subcontrol-position:right;margin-left:6px}
 QSplitter::handle{background:#F3F5F9;width:6px}
+QWidget#claudebox{background:#FFFFFF}
+QToolButton{color:#4A6FA5;font-size:12px;padding:4px 8px;border-radius:8px}
+QToolButton:hover{background:#E8EFF8}
 """
 
 
@@ -244,10 +248,26 @@ class Fenster(QMainWindow):
         self.reiter = QTabWidget(documentMode=True, tabsClosable=True, movable=True)
         self.reiter.tabCloseRequested.connect(self._schliessen)
         self.teiler.addWidget(self.reiter)
+        self.claude_box = QWidget(objectName="claudebox")
+        cl = QVBoxLayout(self.claude_box)
+        cl.setContentsMargins(0, 0, 0, 0)
+        cl.setSpacing(0)
+        leiste = QHBoxLayout()
+        leiste.setContentsMargins(8, 4, 8, 4)
         self.claude = QWebEngineView()
         self.claude.setPage(Seite(self.profil, self, self.claude))
         self.claude.setUrl(QUrl(K.CLAUDE_URL))
-        self.teiler.addWidget(self.claude)
+        for text, tipp, fn in (("⌂ Chats", "Zu den Chats", lambda: self.claude.setUrl(QUrl("https://claude.ai/recents"))),
+                               ("Sitzungen", "Arbeitssitzungen", lambda: self.claude.setUrl(QUrl("https://claude.ai/code"))),
+                               ("＋ Neu", "Neuer Chat", lambda: self.claude.setUrl(QUrl("https://claude.ai/new"))),
+                               ("←", "Zurück", lambda: self.claude.back()), ("↻", "Neu laden", lambda: self.claude.reload())):
+            b = QToolButton(text=text, toolTip=tipp, autoRaise=True)
+            b.clicked.connect(fn)
+            leiste.addWidget(b)
+        leiste.addStretch(1)
+        cl.addLayout(leiste)
+        cl.addWidget(self.claude, 1)
+        self.teiler.addWidget(self.claude_box)
         self.teiler.setStretchFactor(0, 1)
         lay.addWidget(self.teiler, 1)
         self.setCentralWidget(mitte)
@@ -257,7 +277,7 @@ class Fenster(QMainWindow):
         self.reiter.addTab(start, "Start")
         self.reiter.tabBar().setTabButton(0, self.reiter.tabBar().ButtonPosition.RightSide, None)
         self.reiter_ids: dict[str, QWidget] = {"start": start}
-        self.claude.setVisible(self.einst.claude_leiste)
+        self.claude_box.setVisible(self.einst.claude_leiste)
         QTimer.singleShot(0, lambda: self.teiler.setSizes([max(600, self.width() - self.einst.claude_breite), self.einst.claude_breite]))
 
         for taste, fn in (("F11", self.vollbild_umschalten), ("Ctrl+Alt+X", self.claude_umschalten),
@@ -382,7 +402,7 @@ class Fenster(QMainWindow):
             w.reload()
 
     def claude_umschalten(self):
-        self.claude.setVisible(not self.claude.isVisible())
+        self.claude_box.setVisible(not self.claude_box.isVisible())
 
     def vollbild_umschalten(self):
         self.showNormal() if self.isFullScreen() else self.showFullScreen()
@@ -400,8 +420,8 @@ class Fenster(QMainWindow):
         QMessageBox.information(self, "EPS-Homescreen", text)
 
     def closeEvent(self, e):
-        if self.claude.isVisible() and self.claude.width() > 200:
-            self.einst.claude_breite = self.claude.width()
+        if self.claude_box.isVisible() and self.claude_box.width() > 200:
+            self.einst.claude_breite = self.claude_box.width()
             self.einst.speichern()
         super().closeEvent(e)
 
