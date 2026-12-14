@@ -22,10 +22,13 @@ def fav(domain: str) -> str:
     return f"https://www.google.com/s2/favicons?sz=64&domain={domain}"
 
 
-# art: start | karte | ordner | datei | web | pc
+# art: start | seite | ordner | datei | web | pc
 APPS: list[dict] = [
     {"id": "start", "gruppe": "Homescreen", "titel": "Start", "art": "start", "ico": "eps", "dock": False},   # = Klick aufs EPS-Logo
-    {"id": "map", "gruppe": "Homescreen", "titel": "EPS-Map", "art": "karte", "mono": "🕸️", "farbe": "#A9C8B8"},
+    {"id": "map", "gruppe": "Homescreen", "titel": "EPS-Map", "art": "seite", "seite": "karte.html", "mono": "🕸️",
+     "farbe": "#A9C8B8"},
+    {"id": "suche", "gruppe": "Homescreen", "titel": "Gerätesuche", "art": "seite", "seite": "connector.html", "mono": "🔎",
+     "farbe": "#B9CFEA"},
     {"id": "berichtsheft", "gruppe": "Homescreen", "titel": "Berichtsheft", "art": "ordner",
      "ziel": str(DESKTOP / "Berichtsheft"), "mono": "📒", "farbe": "#9DB7DA"},
     {"id": "desktop", "gruppe": "Homescreen", "titel": "Desktop", "art": "ordner", "ziel": str(DESKTOP),
