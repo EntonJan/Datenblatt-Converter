@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="stil.css">
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="gemeinsam.js"></script>
+<style>
+html,body{height:100%}
+body{padding:6px 16px 16px;overflow:hidden}
+.start{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;height:100%}
+.spalte{display:flex;flex-direction:column;gap:18px;min-height:0;overflow:auto}
+.gruss h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.01em}
+.gruss p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.karte{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--bg);cursor:pointer;transition:background .15s,transform .15s}
+.karte:hover{background:var(--accentBg);transform:translateY(-1px)}
+.sym{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 36px}
+.karte>span:last-child{min-width:0}.karte b{display:block;font-size:14px;font-weight:600}.karte small{color:var(--soft);font-size:12px}
+.baumblock{display:flex;flex-direction:column;min-height:0;height:100%}
+.baumblock .baum{flex:1}
+.schalter{display:flex;flex-direction:column;gap:10px}
+.schalter label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;cursor:pointer}
+.schalter small{color:var(--soft);display:block;font-size:12px}
+.sw{position:relative;width:40px;height:22px;flex:0 0 40px}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:22px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(18px)}
+.tipps{color:var(--soft);font-size:13.5px;line-height:1.6}.tipps b{color:var(--ink);font-weight:600}
+.version{color:var(--faint);font-size:12px;margin-top:6px}
+.update{display:none;background:#FFF3C9;color:#3A3220;border-radius:12px;padding:10px 14px;font-size:13.5px}
+.update a{color:#3A3220;font-weight:600}
+</style></head><body>
+<div class="start">
+ <div class="spalte">
+  <div class="block gruss"><h1 id="gruss">Hallo, Enton</h1><p id="datum"></p></div>
+  <div class="update" id="update"></div>
+  <div class="block"><h2>Ordner</h2><div class="karten" id="ordner"></div></div>
+  <div class="block"><h2>Einstellungen</h2><div class="schalter" id="schalter"></div><div class="version" id="version"></div></div>
+  <div class="block tipps"><h2>Kurz erklärt</h2>
+   <b>Programme</b> starten mit einem Klick in der Leiste oben. <b>Web-Apps</b> öffnen als Reiter, Anmeldungen bleiben gespeichert.<br>
+   <b>Ordner</b> im Baum aufklappen, <b>Dateien</b> anklicken: PDF/HTML/Bilder als Reiter, Word/Excel in Office.<br>
+   <b>Strg + Alt + X</b> Claude ein/aus · <b>F11</b> Vollbild · <b>Strg + W</b> Reiter schließen · <b>Strg + Tab</b> nächster Reiter.</div>
+ </div>
+ <div class="spalte"><div class="block baumblock" id="baum"><h2>Desktop</h2></div></div>
+</div>
+<script>
+const h = new Date().getHours();
+document.getElementById("gruss").textContent = (h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend") + ", Enton";
+document.getElementById("datum").textContent = new Date().toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+(async () => {
+  JSON.parse(await ruf("ordner")).forEach(o => {
+    const k = document.createElement("div"); k.className = "karte";
+    k.innerHTML = `<span class="sym" style="background:${o.farbe}">${o.sym}</span><span><b>${o.titel}</b><small>${o.info}</small></span>`;
+    k.onclick = () => ruf("oeffneOrdner", o.ziel, o.titel); document.getElementById("ordner").appendChild(k);
+  });
+  const e = JSON.parse(await ruf("einstellungen"));
+  const S = [["autostart", "Mit Windows starten", "Startet beim Anmelden automatisch"],
+             ["vollbild", "Im Vollbild starten", "F11 schaltet jederzeit um"],
+             ["claude_leiste", "Claude-Leiste beim Start zeigen", "Strg + Alt + X schaltet um"]];
+  S.forEach(([k, t, u]) => {
+    const l = document.createElement("label");
+    l.innerHTML = `<span>${t}<small>${u}</small></span><span class="sw"><input type="checkbox" ${e[k] ? "checked" : ""}><span></span></span>`;
+    l.querySelector("input").onchange = ev => ruf("setzeEinstellung", k, ev.target.checked).then(ok => { if (!ok) toast("Konnte nicht gespeichert werden"); });
+    document.getElementById("schalter").appendChild(l);
+  });
+  document.getElementById("version").textContent = "EPS-Homescreen " + e.version;
+  await baum(document.getElementById("baum"), e.desktop);
+  const u = JSON.parse(await ruf("update"));
+  if (u.neu) { const d = document.getElementById("update"); d.style.display = "block";
+    d.innerHTML = `Neue Version ${u.version} verfügbar – <a href="#" id="ul">herunterladen</a>`;
+    document.getElementById("ul").onclick = ev => { ev.preventDefault(); ruf("oeffneUrl", u.url); }; }
+})();
+</script></body></html>

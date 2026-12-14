@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="stil.css">
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="gemeinsam.js"></script>
+<style>
+html,body{height:100%}body{padding:6px 16px 16px;overflow:hidden}
+.block{height:100%;display:flex;flex-direction:column}
+h3{margin:0 0 2px;font-size:20px;font-weight:600}
+.pfad{color:var(--faint);font-size:12px;margin-bottom:14px;font-family:Consolas,monospace;display:flex;gap:10px;align-items:center}
+.pfad button{border:1px solid var(--line);background:var(--bg);color:var(--soft);border-radius:8px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px}
+.baum{flex:1}
+</style></head><body>
+<div class="block" id="box"><h3 id="titel"></h3><div class="pfad"><span id="pfad"></span><button id="ex">Im Explorer öffnen</button></div></div>
+<script>
+const q = new URLSearchParams(location.search), pfad = q.get("pfad");
+document.getElementById("titel").textContent = "📁 " + (q.get("titel") || pfad);
+document.getElementById("pfad").textContent = pfad;
+document.getElementById("ex").onclick = () => ruf("explorer", pfad);
+baum(document.getElementById("box"), pfad);
+</script></body></html>

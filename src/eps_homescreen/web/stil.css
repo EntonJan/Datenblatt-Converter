@@ -1,0 +1,27 @@
+:root{
+ --bg:#F3F5F9;--bg2:#EAF0F7;--glass:rgba(255,255,255,.78);--card:#FFFFFF;--ink:#24303F;--soft:#6B7787;--faint:#98A3B3;
+ --line:rgba(36,48,63,.08);--accent:#4A6FA5;--accentBg:#E8EFF8;--shadow:0 8px 28px rgba(36,48,63,.08);--r:18px;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#141A24;--bg2:#18202D;--glass:rgba(30,38,52,.78);--card:#1D2532;--ink:#E4E9F0;--soft:#9AA6B6;--faint:#6E7A8B;
+ --line:rgba(255,255,255,.07);--accent:#8DAEE0;--accentBg:#243149;--shadow:0 8px 28px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",Carlito,Calibri,system-ui,sans-serif}
+body{background:radial-gradient(1200px 600px at 10% -10%,var(--bg2),transparent 60%),radial-gradient(900px 500px at 110% 110%,var(--bg2),transparent 60%),var(--bg)}
+h2{margin:0 0 14px;font-size:12px;letter-spacing:.14em;color:var(--faint);font-weight:600;text-transform:uppercase}
+.block{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px}
+.suche{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.suche input{border:none;outline:none;background:none;color:var(--ink);font:inherit;font-size:14px;flex:1}
+.baum{overflow:auto;font-size:14px}
+.baum ul{list-style:none;margin:0;padding-left:16px}.baum>ul{padding-left:0}
+.eintrag{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:9px;cursor:pointer;transition:background .12s;user-select:none}
+.eintrag:hover{background:var(--accentBg)}
+.eintrag .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfeil{width:12px;color:var(--faint);font-size:10px;transition:transform .15s;display:inline-block}
+li.offen>.eintrag .pfeil{transform:rotate(90deg)}
+.aktion{opacity:0;border:none;background:none;color:var(--soft);cursor:pointer;font:inherit;font-size:11.5px;padding:2px 6px;border-radius:6px}
+.eintrag:hover .aktion{opacity:1}.aktion:hover{background:var(--card);color:var(--accent)}
+.treffer>.eintrag{background:#FFF3C9;color:#3A3220}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);max-width:520px;background:var(--ink);color:var(--card);padding:12px 18px;border-radius:14px;opacity:0;transition:all .25s;pointer-events:none;font-size:13.5px;line-height:1.45}
+.toast.an{opacity:1;transform:translateX(-50%) translateY(0)}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px}
