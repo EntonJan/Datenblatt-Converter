@@ -100,6 +100,20 @@ def test_uebernehmen_ersetzt_inhalt_und_raeumt_auf(tmp_path):
     assert not (tmp_path / U.NEU).exists() and alt.exists()
 
 
+def test_uebernehmen_laesst_alte_version_bei_sperre_stehen(tmp_path, monkeypatch):
+    alt = _app(tmp_path / "EPS-Homescreen", "alt")
+    neu = _app(tmp_path / U.NEU / "EPS-Homescreen", "neu")
+    def gesperrt(*a, **k):
+        raise PermissionError("gesperrt")
+    monkeypatch.setattr(U.shutil, "copytree", gesperrt)
+    monkeypatch.setattr(U.time, "sleep", lambda s: None)
+    gestartet = []
+    monkeypatch.setattr(U, "_starten", lambda exe, *a: gestartet.append((exe, a)))
+    assert not U.uebernehmen(alt, 999999, quelle=neu, warten=0)
+    assert (alt / "EPS-Homescreen.exe").read_text() == "alt"          # alte Version bleibt lauffähig
+    assert gestartet == [(alt / "EPS-Homescreen.exe", ())]
+
+
 def test_uebernehmen_fasst_fremde_ordner_nicht_an(tmp_path):
     fremd = tmp_path / "Dokumente"
     fremd.mkdir()
