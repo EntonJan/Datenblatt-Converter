@@ -8,7 +8,7 @@ def test_apps_eindeutig_und_vollstaendig():
     ids = [a["id"] for a in K.APPS]
     assert len(ids) == len(set(ids))
     for a in K.APPS:
-        assert a["art"] in {"start", "ordner", "datei", "web", "pc"} and a["titel"]
+        assert a["art"] in {"start", "karte", "ordner", "datei", "web", "pc"} and a["titel"]
         if a["art"] == "web":
             assert a["ziel"].startswith("https://")
     assert K.app("selectline")["ziel"].endswith("WawiSQL.exe") and K.app("gibtsnicht") is None
@@ -123,3 +123,10 @@ def test_uebernehmen_fasst_fremde_ordner_nicht_an(tmp_path):
     assert (fremd / "wichtig.docx").exists()
     U.aufraeumen(fremd, versuche=1)                                # falscher Name → nichts löschen
     assert fremd.exists()
+
+
+def test_neueste_exe(tmp_path):
+    for n in ["EPS-Produktsuche-v1.6.0.exe", "EPS-Produktsuche-v1.10.1.exe", "EPS-Produktsuche-v1.9.9.exe", "EPS-Produktsuche-TEST.exe"]:
+        (tmp_path / n).write_text("x")
+    assert K.neueste_exe(tmp_path, "EPS-Produktsuche-v*.exe").name == "EPS-Produktsuche-v1.10.1.exe"
+    assert K.neueste_exe(tmp_path / "fehlt", "*.exe") is None

@@ -172,6 +172,42 @@ class Weclapp:
             "kategorien": holen("/articleCategory", {"pageSize": 50}),
         }
 
+    def mails_pruefen(self, anzahl: int = 10) -> dict:
+        """Nur lesen: Welche E-Mails liefert die Schnittstelle (archivierte E-Mails)? Für den Test, ob der EPS-Connector
+        Anfragen/Bestellungen aus Weclapp statt aus Outlook lesen kann. Ändert nichts."""
+        def holen(pfad: str, params: dict | None = None):
+            try:
+                return self.t("GET", pfad, params)
+            except WeclappFehler as e:
+                return {"fehler": str(e)}
+        anzahl_ges = holen("/archivedEmail/count")
+        liste = holen("/archivedEmail", {"pageSize": anzahl, "sort": "-id"})
+        if "fehler" in liste:                                   # falls „sort“ nicht erlaubt ist
+            liste = holen("/archivedEmail", {"pageSize": anzahl})
+        mails = _liste(liste)
+
+        def feld(m: dict, *teile) -> str:
+            for k, v in m.items():
+                if v not in (None, "", [], {}) and any(t in k.lower() for t in teile):
+                    return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)[:120]
+            return ""
+
+        zeilen = []
+        for m in mails:
+            d = feld(m, "date")
+            if d.isdigit():
+                d = str(_datum(d) or d)
+            zeilen.append({"datum": d, "von": feld(m, "from", "sender"), "betreff": feld(m, "subject"),
+                           "ordner": feld(m, "folder", "mailbox"), "anhaenge": feld(m, "attach", "document")})
+        return {
+            "erstellt": datetime.now().isoformat(timespec="seconds"),
+            "anzahl": anzahl_ges.get("result", anzahl_ges.get("fehler")),
+            "fehler": liste.get("fehler", ""),
+            "felder": sorted({k for m in mails for k in m}),
+            "uebersicht": zeilen,
+            "roh": mails,
+        }
+
     # ---------------------------------------------------------------- Kunde
     def kunde_finden(self, k) -> dict | None:
         if k.email:

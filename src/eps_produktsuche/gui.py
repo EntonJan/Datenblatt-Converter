@@ -457,7 +457,7 @@ class App(ctk.CTk):
         self.einstellungen = Einstellungen.laden(self.einstellungen_pfad)
         TH.modus_setzen(self.einstellungen.dunkelmodus)
         super().__init__(fg_color=TH.BG)
-        self.title(f"EPS-Produktsuche {__version__}")
+        self.title(f"EPS-Connector {__version__}")
         self.geometry("1440x900")
         self.minsize(1100, 680)
         if sys.platform == "win32":                 # CustomTkinter setzt kurz nach dem Start sein eigenes Symbol
@@ -566,7 +566,7 @@ class App(ctk.CTk):
                      font=TH.schrift(13, True)).pack(side="left")
         namen = ctk.CTkFrame(logo, fg_color="transparent")
         namen.pack(side="left", padx=10)
-        TH.text(namen, "Produktsuche", 15, True, anchor="w").pack(anchor="w")
+        TH.text(namen, "EPS-Connector", 15, True, anchor="w").pack(anchor="w")
         TH.text(namen, f"Version {__version__.split('.dev')[0]}" + (f" · TEST {aktualisierung.build()}" if TESTVERSION
                                                                      else " · intern"),
                 11, farbe=TH.TEST if TESTVERSION else TH.GRAU, anchor="w").pack(anchor="w")

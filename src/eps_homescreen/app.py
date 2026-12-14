@@ -373,6 +373,12 @@ class Fenster(QMainWindow):
         art, ziel = a["art"], a.get("ziel", "")
         if art == "start":
             self.reiter.setCurrentIndex(0)
+        elif art == "karte":
+            if "karte" in self.reiter_ids:
+                return self.reiter.setCurrentWidget(self.reiter_ids["karte"])
+            view = self._lokal("karte.html")
+            self.reiter.setCurrentIndex(self.reiter.addTab(view, "🕸️ EPS-Map"))
+            self.reiter_ids["karte"] = view
         elif art == "ordner":
             self.ordner_reiter(ziel, a["titel"])
         elif art == "datei":

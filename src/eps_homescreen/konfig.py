@@ -22,9 +22,10 @@ def fav(domain: str) -> str:
     return f"https://www.google.com/s2/favicons?sz=64&domain={domain}"
 
 
-# art: start | ordner | datei | web | pc
+# art: start | karte | ordner | datei | web | pc
 APPS: list[dict] = [
-    {"id": "start", "gruppe": "Homescreen", "titel": "Start", "art": "start", "ico": "eps"},
+    {"id": "start", "gruppe": "Homescreen", "titel": "Start", "art": "start", "ico": "eps", "dock": False},   # = Klick aufs EPS-Logo
+    {"id": "map", "gruppe": "Homescreen", "titel": "EPS-Map", "art": "karte", "mono": "🕸️", "farbe": "#A9C8B8"},
     {"id": "berichtsheft", "gruppe": "Homescreen", "titel": "Berichtsheft", "art": "ordner",
      "ziel": str(DESKTOP / "Berichtsheft"), "mono": "📒", "farbe": "#9DB7DA"},
     {"id": "desktop", "gruppe": "Homescreen", "titel": "Desktop", "art": "ordner", "ziel": str(DESKTOP),
@@ -41,8 +42,8 @@ APPS: list[dict] = [
      "ziel": "https://claude.ai/recents"},
     {"id": "claude-projekt", "gruppe": "Claude", "titel": "Projekt", "art": "web", "ico": fav("claude.ai"),
      "ziel": "https://claude.ai/project/01a0a3c9-6888-7605-9c05-b314689cbcf8"},
-    {"id": "outlook-web", "gruppe": "Web", "titel": "Outlook", "art": "web", "ico": fav("outlook.office.com"),
-     "ziel": "https://outlook.office.com/mail/"},
+    {"id": "webmail", "gruppe": "Web", "titel": "Webmail", "art": "web", "mono": "✉️", "farbe": "#C9D8EE",
+     "ziel": "https://webmail.your-server.de"},
     {"id": "teams-web", "gruppe": "Web", "titel": "Teams", "art": "web", "ico": fav("teams.microsoft.com"),
      "ziel": "https://teams.microsoft.com"},
     {"id": "weclapp", "gruppe": "Web", "titel": "Weclapp", "art": "web", "ico": fav("weclapp.com"),
@@ -55,12 +56,13 @@ APPS: list[dict] = [
     {"id": "teams", "gruppe": "Programme", "titel": "Teams App", "art": "pc", "ico": fav("teams.microsoft.com"), "ziel": "msteams:"},
     {"id": "selectline", "gruppe": "Programme", "titel": "SelectLine", "art": "pc", "ico": fav("selectline.de"),
      "ziel": r"C:\Program Files (x86)\SelectLineSQL\WawiSQL.exe"},
-    {"id": "produktsuche", "gruppe": "Programme", "titel": "Produktsuche", "art": "pc", "ico": "eps",
-     "ziel": str(ARBEIT / "EPS-Produktsuche" / "EPS-Produktsuche-v1.6.0.exe")},
-    {"id": "produktsuche-test", "gruppe": "Programme", "titel": "Produktsuche TEST", "art": "pc", "ico": "eps",
+    {"id": "produktsuche", "gruppe": "Programme", "titel": "EPS-Connector", "art": "pc", "ico": "eps",
+     "ziel": str(ARBEIT / "EPS-Produktsuche" / "EPS-Produktsuche-v1.6.2.exe"), "muster": "EPS-Produktsuche-v*.exe"},
+    {"id": "produktsuche-test", "gruppe": "Programme", "titel": "Connector TEST", "art": "pc", "ico": "eps",
      "ziel": str(ARBEIT / "EPS-Produktsuche" / "EPS-Produktsuche-TEST.exe")},
     {"id": "converter", "gruppe": "Programme", "titel": "Datenblatt-Converter", "art": "pc", "ico": "eps",
-     "ziel": str(ARBEIT / "Datenblatt-Converter" / "Datenblatt-Converter-v0.12.1.exe")},
+     "ziel": str(ARBEIT / "Datenblatt-Converter" / "Datenblatt-Converter-v0.12.1.exe"),
+     "muster": "Datenblatt-Converter-v*.exe"},
     {"id": "chrome", "gruppe": "Programme", "titel": "Chrome", "art": "pc", "ico": fav("google.com/chrome"), "ziel": "chrome.exe"},
     {"id": "docker", "gruppe": "Programme", "titel": "Docker", "art": "pc", "ico": fav("docker.com"),
      "ziel": r"C:\Program Files\Docker\Docker\Docker Desktop.exe"},
@@ -110,8 +112,26 @@ class Einstellungen:
             pass
 
 
+def neueste_exe(ordner: Path, muster: str) -> Path | None:
+    """Höchste Version nach Muster, z. B. EPS-Produktsuche-v*.exe (v1.10 > v1.9)."""
+    def ver(p: Path):
+        import re
+        m = re.search(r"v(\d+(?:\.\d+)*)", p.stem)
+        return tuple(int(x) for x in m.group(1).split(".")) if m else ()
+    try:
+        treffer = [p for p in ordner.glob(muster) if p.is_file()]
+    except OSError:
+        return None
+    return max(treffer, key=ver) if treffer else None
+
+
 def app(app_id: str) -> dict | None:
-    return next((a for a in APPS if a["id"] == app_id), None)
+    a = next((a for a in APPS if a["id"] == app_id), None)
+    if a and a.get("muster"):
+        p = neueste_exe(Path(a["ziel"]).parent, a["muster"])
+        if p:
+            a = {**a, "ziel": str(p)}
+    return a
 
 
 def erlaubt(pfad: str | Path, wurzeln: list[Path] | None = None) -> Path | None:
