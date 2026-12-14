@@ -1,0 +1,282 @@
+{
+ "format": 1,
+ "stand": "14.12.2026",
+ "punkte": [
+  {
+   "id": "v-anbindung",
+   "gruppe": "Schon erledigt",
+   "titel": "Weclapp-Anbindung der Produktsuche",
+   "detail": "Kunde, Artikel + EK, Angebot, Herstelleranfrage",
+   "wer": "Claude",
+   "standard": true
+  },
+  {
+   "id": "v-token",
+   "gruppe": "Schon erledigt",
+   "titel": "Token sicher speichern",
+   "detail": "Windows-Anmeldeinformationsverwaltung",
+   "wer": "Claude",
+   "standard": true
+  },
+  {
+   "id": "v-paket",
+   "gruppe": "Schon erledigt",
+   "titel": "Paket ERP Handel, Echtsystem läuft",
+   "detail": "Testsystem wurde übernommen",
+   "wer": "Chef",
+   "standard": true
+  },
+  {
+   "id": "v-nummern",
+   "gruppe": "Schon erledigt",
+   "titel": "Artikelnummern festgelegt",
+   "detail": "2xxxxx–7xxxxx nach Gerätetyp, Optionen 80xyyy",
+   "wer": "Chef + Enton",
+   "standard": true
+  },
+  {
+   "id": "v-feldliste",
+   "gruppe": "Schon erledigt",
+   "titel": "Feldliste",
+   "detail": "Weclapp-Feldliste.xlsx: 117 + 10 Felder",
+   "wer": "Claude",
+   "standard": true
+  },
+  {
+   "id": "v-importpaket",
+   "gruppe": "Schon erledigt",
+   "titel": "Import-Paket",
+   "detail": "913 Geräte, 86 Optionen, Serien (Stand 14.12.)",
+   "wer": "Claude",
+   "standard": true
+  },
+  {
+   "id": "v-lieferanten",
+   "gruppe": "Schon erledigt",
+   "titel": "Lieferanten-Importdatei",
+   "detail": "Weclapp-Lieferanten.csv",
+   "wer": "Claude",
+   "standard": true
+  },
+  {
+   "id": "v-belege",
+   "gruppe": "Schon erledigt",
+   "titel": "Belegvorlagen + Signatur-Vorlage",
+   "detail": "14 Muster, Anleitung, Hintergrundbild",
+   "wer": "Claude",
+   "standard": true
+  },
+  {
+   "id": "k-vk",
+   "gruppe": "Klären (Chef)",
+   "titel": "Verkaufspreis-Formel EK → VK",
+   "detail": "wird am Artikel in Weclapp hinterlegt",
+   "wer": "Chef"
+  },
+  {
+   "id": "k-einrichter",
+   "gruppe": "Klären (Chef)",
+   "titel": "Wer richtet Weclapp ein, wer hat welche Rechte?",
+   "detail": "Benutzer, Rollen, Freigaben",
+   "wer": "Chef"
+  },
+  {
+   "id": "k-altartikel",
+   "gruppe": "Klären (Chef)",
+   "titel": "Nummern der Altartikel freigeben",
+   "detail": "258 Vorschläge (Weclapp-Geraete-Altartikel-Vorschlag.csv)",
+   "wer": "Chef"
+  },
+  {
+   "id": "k-500010",
+   "gruppe": "Klären (Chef)",
+   "titel": "Neue Nummer für 500010 (E/PS 812-150)",
+   "detail": "fehlt noch im Import",
+   "wer": "Chef"
+  },
+  {
+   "id": "k-e-artikel",
+   "gruppe": "Klären (Chef)",
+   "titel": "E-Artikel übernehmen?",
+   "detail": "430 Artikel seit 2020 (Weclapp-E-Artikel.csv)",
+   "wer": "Chef"
+  },
+  {
+   "id": "k-erechnung",
+   "gruppe": "Klären (Chef)",
+   "titel": "E-Rechnung ab 01.01.2027",
+   "detail": "über 800.000 € Umsatz? ZUGFeRD aus Weclapp",
+   "wer": "Chef / Steuerberater"
+  },
+  {
+   "id": "k-pflicht",
+   "gruppe": "Klären (Chef)",
+   "titel": "Pflichtangaben für Belege und Mails",
+   "detail": "Geschäftsführer, HRB, USt-IdNr., Bank, Sitz",
+   "wer": "Chef"
+  },
+  {
+   "id": "k-incoterms",
+   "gruppe": "Klären (Chef)",
+   "titel": "Lieferbedingung Export",
+   "detail": "Vorschlag FCA Augsburg",
+   "wer": "Chef"
+  },
+  {
+   "id": "e-warengruppen",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Warengruppen anlegen",
+   "detail": "7 Namen exakt laut LIESMICH",
+   "wer": "Enton"
+  },
+  {
+   "id": "t2",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Artikelfelder laut Feldliste",
+   "detail": "Stand 18.11.: 23 von 117 angelegt",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-serie-feld",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Zusatzfeld eps_serie anlegen",
+   "detail": "Text, Bezeichnung „Warenuntergruppe / Serie“",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-optionen",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "01_Optionsartikel_86.csv importieren",
+   "detail": "danach alte Optionsartikel deaktivieren",
+   "wer": "Enton"
+  },
+  {
+   "id": "t3",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "02_Geraete_913.csv importieren",
+   "detail": "Stichprobe 3–5 Artikel, Zahlen je Warengruppe prüfen",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-serie",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "03_eps_serie_913.csv importieren",
+   "detail": "Zusatzfelder (CSV), Objekt Artikel",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-lieferanten",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Lieferanten importieren",
+   "detail": "Weclapp-Lieferanten.csv",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-bezugsquellen",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Bezugsquellen (Lieferant + EK je Artikel)",
+   "detail": "Datei wird nach dem Lieferanten-Import neu erzeugt",
+   "wer": "Enton + Claude"
+  },
+  {
+   "id": "e-lager",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Lagerbestand übernehmen",
+   "detail": "Lager → Inventuren (Export, ausfüllen, Import)",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-formular",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Formularwesen einrichten",
+   "detail": "Hintergrund, Logo, Carlito, Fußzeile (Belegvorlagen-LIESMICH)",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-zugferd",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Testrechnung als E-Rechnung prüfen",
+   "detail": "ZUGFeRD im Validator: XML da, ohne Fehler",
+   "wer": "Enton"
+  },
+  {
+   "id": "e-mail",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "E-Mail-Konten verbinden + Signaturen",
+   "detail": "Microsoft 365, je Mitarbeiter",
+   "wer": "Alle"
+  },
+  {
+   "id": "t4",
+   "gruppe": "In Weclapp einrichten",
+   "titel": "Benutzer + API-Token je Mitarbeiter",
+   "detail": "jeder seinen eigenen",
+   "wer": "Einrichter"
+  },
+  {
+   "id": "t5",
+   "gruppe": "Produktsuche anbinden",
+   "titel": "Adresse + Token eintragen",
+   "detail": "Einstellungen → Weclapp (erkennt das Programm)",
+   "wer": "Enton",
+   "auto": "eingetragen"
+  },
+  {
+   "id": "t6",
+   "gruppe": "Produktsuche anbinden",
+   "titel": "„Verbindung testen“",
+   "detail": "hakt sich bei Erfolg selbst ab",
+   "wer": "Enton"
+  },
+  {
+   "id": "t7",
+   "gruppe": "Produktsuche anbinden",
+   "titel": "Probevorgang anlegen",
+   "detail": "„In Weclapp vorbereiten …“ → Anlegen",
+   "wer": "Enton"
+  },
+  {
+   "id": "t8",
+   "gruppe": "Produktsuche anbinden",
+   "titel": "Feld- und Endpunktnamen abgleichen",
+   "detail": "Abweichungen an Claude",
+   "wer": "Enton + Claude"
+  },
+  {
+   "id": "t9",
+   "gruppe": "Produktsuche anbinden",
+   "titel": "Testdatensätze löschen",
+   "detail": "alles mit [EPS-Produktsuche]",
+   "wer": "Enton"
+  },
+  {
+   "id": "d2",
+   "gruppe": "Produktsuche anbinden",
+   "titel": "Datenquelle auf Weclapp umstellen",
+   "detail": "Gerätedaten nur noch aus Weclapp (erkennt das Programm)",
+   "wer": "Enton",
+   "auto": "weclapp_daten"
+  },
+  {
+   "id": "d1",
+   "gruppe": "Danach",
+   "titel": "Übersetzungen DE/EN prüfen",
+   "detail": "Beschreibungen, Auswahlwerte",
+   "wer": "Enton"
+  },
+  {
+   "id": "d-farben",
+   "gruppe": "Danach",
+   "titel": "Farbschema im Postfach einführen",
+   "detail": "Kategorien anlegen, Kürzel festlegen",
+   "wer": "Team"
+  },
+  {
+   "id": "d3",
+   "gruppe": "Danach",
+   "titel": "Kollegen einrichten",
+   "detail": "Programm, Token, Kurzanleitung",
+   "wer": "Enton"
+  }
+ ]
+}
