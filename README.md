@@ -140,5 +140,10 @@ z. B. `Stromquelle 0-30V 1kA 30kW`, `E-Last 500V 100A`, `230VAC 3kVA`, oder eine
   current at the same time“ (bewusst eng gefasst; ein „gleichzeitig“ irgendwo in der Mail zählt nicht). Erkannt-Chip
   „P = U × I = … (gleichzeitig)“; die Rückfrage-Knöpfe entfallen dann. Kunden setzen das im Konfigurator per Haken,
   der als Zusatz im Anfragetext ankommt.
+- **Seit 1.6.3 – Checkliste „Weclapp-Start“ neu** (rechte Seitenleiste, experimentelle Funktionen): 38 Punkte nach
+  aktuellem Stand (erledigt · Chef klären · in Weclapp einrichten · Produktsuche anbinden · danach). Jeder Punkt lässt
+  sich per Klick auf die Zeile rot ↔ grün schalten; eigene Häkchen gehen immer vor (`weclapp-starttag.json`). Die Liste
+  kommt aus `checkliste/weclapp-start.json` im Repo und wird beim Start nachgeladen – Änderungen daran brauchen keine
+  neue Version. Alles grün → die Leiste klappt sich ein, bleibt aber erreichbar.
 - **Gemeinsame Testfälle** mit dem Produktkonfigurator: `tests/gemeinsame-suchfaelle.json` (in beiden Repos identisch).
 - Eigene Releases mit Tag `produktsuche-v<Version>` (stören das Selbst-Update des Converters nicht).
