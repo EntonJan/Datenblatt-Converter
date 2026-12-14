@@ -1,11 +1,13 @@
 """Selbst-Update des EPS-Homescreens über GitHub-Releases (Tag „homescreen-v<Version>“, Asset EPS-Homescreen.zip).
 
-Ablauf ohne Admin-Rechte und ohne Skripte – der Programmordner behält seinen Namen (Autostart und Taskleiste bleiben
-gültig):
-1. ZIP laden und neben dem Programmordner nach „EPS-Homescreen-neu“ entpacken.
-2. Die neue EXE startet mit „--uebernehmen <Programmordner> <PID>“, die alte App beendet sich.
-3. Die neue Version wartet, bis die alte zu ist, ersetzt den Inhalt des Programmordners durch sich selbst (kopieren)
-   und startet dort mit „--aufraeumen <neu-Ordner>“; diese Instanz löscht den neu-Ordner.
+Ablauf ohne Admin-Rechte (ab 0.3.1): jede Version bekommt einen EIGENEN Ordner – nichts wird überschrieben, gesperrte
+Dateien der alten Version stören nicht.
+1. ZIP laden, nach „<Wurzel>/EPS-Homescreen-v<Version>“ entpacken.
+2. Neue EXE startet mit „--nach-update <alter Ordner> <PID>“, die alte App beendet sich.
+3. Die neue Version wartet, bis die alte zu ist, löscht ältere Versionsordner (nur „EPS-Homescreen-v…“ und den
+   alten Programmordner, wenn er eine echte App ist) und biegt Desktop-Verknüpfung und Autostart auf sich um.
+Ältere Versionen (bis 0.3.0) rufen die neue mit „--uebernehmen“ auf: die kopiert sich dann in ihren Versionsordner
+und macht dort mit Schritt 3 weiter.
 """
 from __future__ import annotations
 
@@ -85,9 +87,12 @@ def herunterladen(url: str, ziel: Path, fortschritt=None) -> Path:
     return ziel
 
 
-def entpacken(zip_datei: Path, basis: Path) -> Path:
-    """ZIP nach <basis>/EPS-Homescreen-neu auspacken; gibt den Ordner mit EXE + _internal zurück."""
-    ziel = basis / NEU
+ENTPACKEN = "EPS-Homescreen-entpacken"
+
+
+def entpacken(zip_datei: Path, basis: Path, name: str = ENTPACKEN) -> Path:
+    """ZIP nach <basis>/<name> auspacken; gibt den Ordner mit EXE + _internal zurück."""
+    ziel = basis / name
     shutil.rmtree(ziel, ignore_errors=True)
     with zipfile.ZipFile(zip_datei) as z:
         for n in z.namelist():                                   # Schutz gegen ../ in der ZIP
@@ -100,15 +105,35 @@ def entpacken(zip_datei: Path, basis: Path) -> Path:
     return kandidaten[0]
 
 
+VERSION_ORDNER = re.compile(r"^EPS-Homescreen-v(\d+(?:\.\d+)*)$", re.I)
+
+
+def wurzel(ordner: Path) -> Path:
+    """Ordner, in dem die Versionsordner liegen (bei einer Version im alten „EPS-Homescreen-neu“ eine Ebene höher)."""
+    ordner = Path(ordner)
+    return ordner.parent.parent if ordner.parent.name == NEU else ordner.parent
+
+
+def versionsordner(basis: Path, version: str) -> Path:
+    return Path(basis) / f"EPS-Homescreen-v{version}"
+
+
 def vorbereiten(info: dict, fortschritt=None, ordner: Path | None = None) -> Path:
-    """Laden + entpacken. Gibt die neue EXE zurück; die laufende App bleibt unangetastet."""
-    ordner = ordner or app_ordner()
-    basis = ordner.parent
+    """Laden + in einen eigenen Versionsordner entpacken. Gibt die neue EXE zurück; die laufende App bleibt unangetastet."""
+    basis = wurzel(ordner or app_ordner())
     zip_datei = herunterladen(info["url"], basis / "EPS-Homescreen-Update.zip", fortschritt)
     try:
-        return entpacken(zip_datei, basis) / EXE
+        quelle = entpacken(zip_datei, basis)
+        ziel = versionsordner(basis, info["version"])
+        if ziel.exists():
+            shutil.rmtree(ziel, ignore_errors=True)
+        if ziel.exists():                                        # Reste gesperrt → anderer Name
+            ziel = ziel.with_name(ziel.name + f"-{int(time.time())}")
+        quelle.rename(ziel)
+        return ziel / EXE
     finally:
         zip_datei.unlink(missing_ok=True)
+        shutil.rmtree(basis / ENTPACKEN, ignore_errors=True)
 
 
 def _starten(exe: Path, *argumente: str) -> None:
@@ -119,7 +144,7 @@ def _starten(exe: Path, *argumente: str) -> None:
 
 
 def neu_starten(neue_exe: Path, ordner: Path | None = None) -> None:
-    _starten(neue_exe, "--uebernehmen", str(ordner or app_ordner()), str(os.getpid()))
+    _starten(neue_exe, "--nach-update", str(ordner or app_ordner()), str(os.getpid()))
 
 
 def _laeuft(pid: int) -> bool:
@@ -139,44 +164,80 @@ def _laeuft(pid: int) -> bool:
         return False
 
 
-def uebernehmen(ziel: Path, pid: int, quelle: Path | None = None, warten: float = 30.0, starten: bool = True) -> bool:
-    """Läuft in der NEUEN Version: alten Programmordner durch den eigenen Inhalt ersetzen, dort neu starten."""
+def _warten(pid: int, sekunden: float) -> None:
+    ende = time.time() + sekunden
+    while pid and _laeuft(pid) and time.time() < ende:
+        time.sleep(0.5)
+
+
+def uebernehmen(ziel: Path, pid: int, quelle: Path | None = None, warten: float = 30.0, starten: bool = True) -> Path | None:
+    """Aufruf durch eine alte Version (≤ 0.3.0): sich selbst in einen eigenen Versionsordner kopieren und dort mit
+    „--nach-update“ starten. Der alte Programmordner wird NICHT überschrieben. Gibt den neuen Ordner zurück."""
     quelle = Path(quelle or app_ordner())
     ziel = Path(ziel)
-    if not ist_app(quelle) or not ist_app(ziel) or quelle.resolve() == ziel.resolve():
-        return False                                            # nur echte App-Ordner anfassen
-    ende = time.time() + warten
-    while _laeuft(pid) and time.time() < ende:
-        time.sleep(0.5)
-    ok = False
-    for _ in range(60):                                         # Dateien können noch gesperrt sein (WebEngine, Virenscanner)
+    if not ist_app(quelle):
+        return None
+    _warten(pid, warten)
+    neu = versionsordner(wurzel(ziel), __version__)
+    if neu.resolve() != quelle.resolve():
+        if neu.exists():
+            neu = neu.with_name(neu.name + f"-{int(time.time())}")
         try:
-            # Nichts vorher löschen: neue Dateien überschreiben die alten. Scheitert es, bleibt die alte Version lauffähig.
-            shutil.copytree(quelle, ziel, dirs_exist_ok=True)
-            ok = True
-            break
+            shutil.copytree(quelle, neu)
         except (OSError, shutil.Error):
-            time.sleep(1)
-    if ok:
-        _veraltete_entfernen(quelle, ziel)
+            neu = quelle                                        # Kopieren klappt nicht → von hier aus weiterlaufen
     if starten:
-        if ok and (ziel / EXE).exists():
-            _starten(ziel / EXE, "--aufraeumen", str(quelle))
-        elif (ziel / EXE).exists():
-            _starten(ziel / EXE)                                # Übernahme gescheitert: alte Version wieder öffnen
-        else:
-            _starten(quelle / EXE)                              # Notfall: neue Version aus dem Update-Ordner
-    return ok
+        _starten(neu / EXE, "--nach-update", str(ziel), "0")
+    return neu
 
 
-def _veraltete_entfernen(quelle: Path, ziel: Path) -> None:
-    """Nach erfolgreicher Übernahme: Dateien der alten Version entfernen, die es in der neuen nicht mehr gibt (best effort)."""
-    for p in sorted(ziel.rglob("*"), key=lambda x: len(x.parts), reverse=True):
-        if not (quelle / p.relative_to(ziel)).exists():
-            try:
-                shutil.rmtree(p) if p.is_dir() else p.unlink()
-            except OSError:
-                pass
+def nach_update(alt: Path, pid: int, eigen: Path | None = None, warten: float = 30.0, versuche: int = 20) -> list[str]:
+    """Läuft in der NEUEN Version: warten, bis die alte zu ist, dann alte Versionsordner, den alten Programmordner
+    (nur wenn er eine echte EPS-Homescreen-App ist) und „EPS-Homescreen-neu“ entfernen. Gibt die gelöschten zurück."""
+    eigen = Path(eigen or app_ordner()).resolve()
+    alt = Path(alt)
+    _warten(pid, warten)
+    basis = wurzel(eigen)
+    weg = []
+    eigene_v = tupel(__version__)
+    kandidaten = [p for p in basis.iterdir() if p.is_dir()] if basis.is_dir() else []
+    if alt.is_dir():
+        kandidaten.append(alt)
+        if alt.parent.name == NEU:
+            kandidaten.append(alt.parent)
+    for p in dict.fromkeys(kandidaten):
+        try:
+            if eigen.is_relative_to(p.resolve()):
+                continue                                        # nie den eigenen Ordner (oder einen darüber)
+        except OSError:
+            continue
+        m = VERSION_ORDNER.match(p.name)
+        loeschen = (m and tupel(m.group(1)) < eigene_v) or p.name in (NEU, ENTPACKEN) \
+            or (p == alt and ist_app(p) and p.name.lower().startswith("eps-homescreen"))
+        if not loeschen:
+            continue
+        for _ in range(versuche):
+            shutil.rmtree(p, ignore_errors=True)
+            if not p.exists():
+                weg.append(p.name)
+                break
+            time.sleep(1)
+    return weg
+
+
+def verknuepfung_setzen(lnk: Path, exe: Path) -> bool:
+    """Vorhandene Desktop-Verknüpfung auf die neue EXE umbiegen (PowerShell/WScript.Shell, ohne Admin)."""
+    if sys.platform != "win32" or not Path(lnk).exists():
+        return False
+    p = lambda x: str(x).replace("'", "''")                  # noqa: E731
+    befehl = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{p(lnk)}');$s.TargetPath='{p(exe)}';"
+              f"$s.WorkingDirectory='{p(Path(exe).parent)}';$s.IconLocation='{p(exe)},0';$s.Save()")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", befehl], timeout=30,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=True)
+        return True
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 def aufraeumen(neu: Path, versuche: int = 20) -> None:
