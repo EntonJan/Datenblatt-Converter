@@ -8,7 +8,7 @@ def test_apps_eindeutig_und_vollstaendig():
     ids = [a["id"] for a in K.APPS]
     assert len(ids) == len(set(ids))
     for a in K.APPS:
-        assert a["art"] in {"start", "karte", "ordner", "datei", "web", "pc"} and a["titel"]
+        assert a["art"] in {"start", "seite", "ordner", "datei", "web", "pc"} and a["titel"]
         if a["art"] == "web":
             assert a["ziel"].startswith("https://")
     assert K.app("selectline")["ziel"].endswith("WawiSQL.exe") and K.app("gibtsnicht") is None
@@ -151,3 +151,28 @@ def test_dock_zeigt_drei_zuletzt_genutzte_programme():
     sichtbar = [a["id"] for a in progs if not a["mehr"]]
     assert sichtbar[:2] == ["selectline", "chrome"] and len(sichtbar) == 3
     assert sum(a["mehr"] for a in progs) == len(progs) - 3
+
+
+def test_geraetesuche_mit_connector_daten(tmp_path):
+    import json as _j
+    from eps_homescreen import geraetesuche as G
+    geraete = [{"bestellnummer": "200001", "name": "EPS Test 30V 100A", "serie": "Test", "geraetetyp": "AC/DC",
+                "umin": 0, "umax": 30, "imax": 100, "pmax": 3000, "spannung": "0-30 V", "strom": "0-100 A", "leistung": "3000 W"},
+               {"bestellnummer": "200002", "name": "EPS Test 60V 50A", "serie": "Test2", "geraetetyp": "AC/DC",
+                "umin": 0, "umax": 60, "imax": 50, "pmax": 3000}]
+    (tmp_path / "shopdaten.json").write_text(_j.dumps({"stand": "2026-12-14T10:00", "format": 2, "geraete": geraete}))
+    (tmp_path / "einstellungen.json").write_text(_j.dumps({"datenquelle": "weclapp"}))   # Weclapp leer → Shop
+    e = G.suchen("30V 100A", ordner=tmp_path)
+    assert e["quelle"] == "Shop" and e["anzahl"] == 2 and e["modus"] == "werte"
+    assert e["top"][0]["nr"] == "200001" and "200001" in e["empfehlung_de"]
+    t = G.suchen("200002", ordner=tmp_path)
+    assert t["modus"] == "text" and [x["nr"] for x in t["treffer"]] == ["200002"]
+
+
+def test_aufraeumen_beim_start_ohne_alten_ordner(tmp_path, monkeypatch):
+    eigen = _app(tmp_path / f"EPS-Homescreen-v{U.__version__}", "neu")
+    rest = _app(tmp_path / U.NEU / "EPS-Homescreen", "rest")
+    anderer = _app(tmp_path / "EPS-Homescreen", "legacy")
+    monkeypatch.chdir(anderer)                                   # aktuelles Verzeichnis darf nie gelöscht werden
+    U.nach_update(None, 0, eigen=eigen, warten=0, versuche=1)
+    assert eigen.exists() and anderer.exists() and not rest.exists()

@@ -191,17 +191,17 @@ def uebernehmen(ziel: Path, pid: int, quelle: Path | None = None, warten: float 
     return neu
 
 
-def nach_update(alt: Path, pid: int, eigen: Path | None = None, warten: float = 30.0, versuche: int = 20) -> list[str]:
+def nach_update(alt: Path | None, pid: int, eigen: Path | None = None, warten: float = 30.0, versuche: int = 20) -> list[str]:
     """Läuft in der NEUEN Version: warten, bis die alte zu ist, dann alte Versionsordner, den alten Programmordner
     (nur wenn er eine echte EPS-Homescreen-App ist) und „EPS-Homescreen-neu“ entfernen. Gibt die gelöschten zurück."""
     eigen = Path(eigen or app_ordner()).resolve()
-    alt = Path(alt)
+    alt = Path(alt) if alt else None
     _warten(pid, warten)
     basis = wurzel(eigen)
     weg = []
     eigene_v = tupel(__version__)
     kandidaten = [p for p in basis.iterdir() if p.is_dir()] if basis.is_dir() else []
-    if alt.is_dir():
+    if alt is not None and alt.is_dir():
         kandidaten.append(alt)
         if alt.parent.name == NEU:
             kandidaten.append(alt.parent)

@@ -117,6 +117,14 @@ class Bruecke(QObject):
     def oeffneApp(self, app_id):
         self.f.app_oeffnen(app_id)
 
+    @Slot(str, bool, bool, result=str)
+    def geraetesuche(self, text, autoranging, knapp):
+        try:
+            from . import geraetesuche as G
+            return json.dumps(G.suchen(text, autoranging, knapp), ensure_ascii=False)
+        except Exception as e:  # noqa: BLE001
+            return json.dumps({"fehler": str(e)}, ensure_ascii=False)
+
     @Slot()
     def programmeMenue(self):
         self.f.programme_menue()
@@ -142,6 +150,12 @@ class Bruecke(QObject):
     @Slot(str)
     def kopieren(self, text):
         QGuiApplication.clipboard().setText(text)
+
+    @Slot(str, str)
+    def oeffneSeite(self, url, titel):
+        """Datenblatt/Shopseite von eps-germany.de als Reiter öffnen."""
+        if url.startswith(("https://www.eps-germany.de/", "https://eps-germany.de/")):
+            self.f.web_reiter(url, titel[:28] or "EPS", "url:" + url)
 
     @Slot(str)
     def oeffneUrl(self, url):
@@ -384,12 +398,13 @@ class Fenster(QMainWindow):
                 self.bruecke.appsGeaendert.emit()
         if art == "start":
             self.reiter.setCurrentIndex(0)
-        elif art == "karte":
-            if "karte" in self.reiter_ids:
-                return self.reiter.setCurrentWidget(self.reiter_ids["karte"])
-            view = self._lokal("karte.html")
-            self.reiter.setCurrentIndex(self.reiter.addTab(view, "🕸️ EPS-Map"))
-            self.reiter_ids["karte"] = view
+        elif art == "seite":                         # eigene Seite des Homescreens (EPS-Map, Gerätesuche …)
+            rid = "seite:" + app_id
+            if rid in self.reiter_ids:
+                return self.reiter.setCurrentWidget(self.reiter_ids[rid])
+            view = self._lokal(a["seite"])
+            self.reiter.setCurrentIndex(self.reiter.addTab(view, f"{a.get('mono', '')} {a['titel']}".strip()))
+            self.reiter_ids[rid] = view
         elif art == "ordner":
             self.ordner_reiter(ziel, a["titel"])
         elif art == "datei":
@@ -489,6 +504,12 @@ def main(argv=None) -> int:
     QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(argv)
     app.setApplicationName("EPS-Homescreen")
+    if getattr(sys, "frozen", False) and "--nach-update" not in argv:   # Reste alter Updates wegräumen, Autostart-Pfad aktuell
+        def beim_start():
+            U.nach_update(None, 0, warten=0)
+            if K.Einstellungen.laden().autostart:
+                K.autostart_setzen(True, sys.executable)
+        threading.Thread(target=beim_start, daemon=True).start()
     f = Fenster(aktualisiert="--aufraeumen" in argv or "--nach-update" in argv)
     f.resize(1500, 900)
     f.showFullScreen() if f.einst.vollbild else f.showMaximized()

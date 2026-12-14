@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Gerätesuche</title>
+<link rel="stylesheet" href="stil.css">
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="gemeinsam.js"></script>
+<style>
+html,body{height:100%}
+body{overflow:auto}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.kopf{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kopf h1{margin:0;font-size:22px;font-weight:650}
+.kopf h1 small{display:block;font-size:12px;letter-spacing:.14em;color:var(--faint);font-weight:600;text-transform:uppercase;margin-bottom:4px}
+.stand{margin-left:auto;font-size:12.5px;color:var(--soft);text-align:right;line-height:1.5}
+.feld{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:6px 8px 6px 18px}
+.feld input{flex:1;border:none;outline:none;background:none;font:inherit;font-size:19px;color:var(--ink);padding:12px 0}
+.feld .los{border:none;background:var(--accent);color:#fff;border-radius:12px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
+.optionen{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--soft)}
+.optionen label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.optionen input{accent-color:var(--accent);width:16px;height:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;min-height:28px;align-items:center}
+.chip{background:var(--accentBg);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
+.leer{color:var(--soft);font-size:13.5px}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.karte .nr{font-size:12px;color:var(--faint);font-weight:600;letter-spacing:.06em}
+.karte .nm{font-size:15.5px;font-weight:650;line-height:1.3}
+.karte .wt{font-size:13px;color:var(--soft);line-height:1.45}
+.karte .fuss{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.badge{display:inline-block;border-radius:8px;padding:2px 9px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.b-passt{background:#E6F4EC;color:#2F7A55}.b-groesser{background:#E8EFF8;color:#4A6FA5}.b-auto{background:#EEEAF8;color:#6A55A8}
+.b-mehr{background:#FBF1E1;color:#A26C22}.b-knapp{background:#FBE9E7;color:#B4523F}
+.mini{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.mini:hover{color:var(--accent);background:var(--accentBg)}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zeile h2{margin:0}
+.zeile .rechts{margin-left:auto;display:flex;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:650;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:var(--bg)}
+td.nr{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+td.akt{white-space:nowrap;text-align:right}
+.hw{font-size:12px;color:var(--faint);margin-top:2px}
+.hinweis{font-size:12px;color:var(--faint);line-height:1.5}
+</style></head><body>
+<div class="wrap">
+  <div class="kopf">
+    <h1><small>EPS-Connector</small>Gerätesuche</h1>
+    <div class="stand" id="stand">Lade Gerätedaten …</div>
+  </div>
+  <div class="feld">
+    <span style="font-size:20px">🔎</span>
+    <input id="q" placeholder="z. B. „Stromquelle 0-30V 1kA 30kW“, „230V 50Hz 5kVA“ oder „ELR 10080“ / Bestellnummer" autofocus>
+    <button class="los" id="los">Suchen</button>
+  </div>
+  <div class="optionen">
+    <label><input type="checkbox" id="auto" checked> Autoranging zulassen</label>
+    <label><input type="checkbox" id="knapp" checked> „knapp darunter“ zeigen</label>
+    <span class="hinweis">Gleiche Suchlogik wie im EPS-Connector. Gerätedaten aktualisierst du weiterhin im Connector.</span>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="oben"></div>
+  <div class="block" id="liste" hidden>
+    <div class="zeile" style="margin-bottom:8px"><h2 id="listeTitel">Weitere Treffer</h2></div>
+    <table><thead><tr><th>Bewertung</th><th>Best.-Nr.</th><th>Gerät</th><th>Werte</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const klasse = k => k === "passt genau" ? "b-passt" : k === "passt (größer)" ? "b-groesser" : k === "passt (Autoranging)" ? "b-auto"
+  : k === "knapp darunter" ? "b-knapp" : k ? "b-mehr" : "";
+let letztes = null;
+
+function aktionen(g) {
+  return `${g.pdf ? `<button class="mini" data-pdf="${esc(g.pdf)}" data-t="${esc(g.name)}">Datenblatt</button>` : ""}`
+    + `${g.shop ? `<button class="mini" data-shop="${esc(g.shop)}" data-t="${esc(g.name)}">Shop</button>` : ""}`
+    + `<button class="mini" data-kopie="${esc(g.nr)}">Nr. kopieren</button>`;
+}
+function anzeigen(e) {
+  letztes = e;
+  if (e.fehler) { $("stand").textContent = "Fehler: " + e.fehler; return; }
+  $("stand").innerHTML = e.anzahl ? `${e.anzahl} Geräte · Quelle ${esc(e.quelle)}<br>Stand ${esc((e.stand || "").replace("T", " "))}`
+    : "Keine Gerätedaten gefunden – im EPS-Connector einmal „Shop neu einlesen“.";
+  $("chips").innerHTML = e.modus === "werte" ? e.erkannt.map(c => `<span class="chip">${esc(c)}</span>`).join("")
+    : e.modus === "text" ? `<span class="leer">Keine V/A/W erkannt – Suche nach Name/Bestellnummer: ${e.gesamt} Treffer</span>` : "";
+  let o = "";
+  if (e.top.length) {
+    o = `<div class="zeile" style="margin-bottom:10px"><h2>Beste Treffer · ${e.gesamt} insgesamt</h2>
+      <div class="rechts"><button class="mini" id="empfDe">Empfehlung kopieren (DE)</button><button class="mini" id="empfEn">Copy recommendation (EN)</button></div></div>
+      <div class="karten">${e.top.map(t => `<div class="karte">
+        <div><span class="badge ${klasse(t.kategorie)}">${esc(t.bewertung)}</span></div>
+        <div class="nr">${esc(t.nr)} · ${esc(t.typ)}</div><div class="nm">${esc(t.name)}</div>
+        <div class="wt">${esc(t.werte)}${t.reserve ? `<br>${esc(t.reserve)}` : ""}${t.hinweis ? `<br><i>${esc(t.hinweis)}</i>` : ""}</div>
+        ${t.weitere ? `<div class="hw">+${t.weitere} weitere der Serie in der Liste</div>` : ""}
+        <div class="fuss">${aktionen(t)}</div></div>`).join("")}</div>`;
+  } else if (e.modus === "werte") {
+    o = `<div class="leer">Kein passendes Gerät gefunden.</div>`;
+  }
+  $("oben").innerHTML = o;
+  $("liste").hidden = !e.treffer.length;
+  $("listeTitel").textContent = e.modus === "text" ? "Geräte" : "Weitere Treffer";
+  $("tb").innerHTML = e.treffer.map(t => `<tr><td>${t.bewertung ? `<span class="badge ${klasse(t.kategorie)}">${esc(t.bewertung)}</span>` : ""}</td>
+    <td class="nr">${esc(t.nr)}</td><td>${esc(t.name)}<div class="hw">${esc(t.serie)}</div></td>
+    <td>${esc(t.werte)}${t.reserve || t.hinweis ? `<div class="hw">${esc([t.reserve, t.hinweis].filter(Boolean).join(" · "))}</div>` : ""}</td>
+    <td class="akt">${aktionen(t)}</td></tr>`).join("");
+  const de = $("empfDe"), en = $("empfEn");
+  if (de) de.onclick = () => { ruf("kopieren", e.empfehlung_de); toast("Empfehlung (DE) kopiert"); };
+  if (en) en.onclick = () => { ruf("kopieren", e.empfehlung_en); toast("Recommendation (EN) copied"); };
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button.mini"); if (!b) return;
+  if (b.dataset.pdf) ruf("oeffneSeite", b.dataset.pdf, "📄 " + b.dataset.t);
+  else if (b.dataset.shop) ruf("oeffneSeite", b.dataset.shop, b.dataset.t);
+  else if (b.dataset.kopie) { ruf("kopieren", b.dataset.kopie); toast(`${b.dataset.kopie} kopiert`); }
+});
+let zeitgeber;
+async function suchen() {
+  const e = JSON.parse(await ruf("geraetesuche", $("q").value, $("auto").checked, $("knapp").checked));
+  anzeigen(e);
+}
+$("q").addEventListener("input", () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(suchen, 280); });
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(zeitgeber); suchen(); } });
+$("los").onclick = suchen;
+$("auto").onchange = $("knapp").onchange = suchen;
+suchen();
+</script></body></html>
