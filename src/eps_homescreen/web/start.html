@@ -1,91 +1,314 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
+<title>Start</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="stil.css">
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="hilfen.js"></script>
 <script src="gemeinsam.js"></script>
 <style>
 html,body{height:100%}
-body{padding:6px 16px 16px;overflow:hidden}
-.start{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;height:100%}
-.spalte{display:flex;flex-direction:column;gap:18px;min-height:0;overflow:auto}
-.gruss h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.01em}
-.gruss p{margin:4px 0 0;color:var(--soft);font-size:15px}
-.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.karte{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--bg);cursor:pointer;transition:background .15s,transform .15s}
-.karte:hover{background:var(--accentBg);transform:translateY(-1px)}
-.sym{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 36px}
-.karte>span:last-child{min-width:0}.karte b{display:block;font-size:14px;font-weight:600}.karte small{color:var(--soft);font-size:12px}
-.baumblock{display:flex;flex-direction:column;min-height:0;height:100%}
-.baumblock .baum{flex:1}
-.schalter{display:flex;flex-direction:column;gap:10px}
+body{overflow:auto}
+.seite{max-width:1500px;margin:0 auto;padding:10px 18px 24px;display:flex;flex-direction:column;gap:16px;min-height:100%}
+/* Kopf: Gruß, Suche, Status */
+.kopf{display:grid;grid-template-columns:minmax(200px,1fr) minmax(280px,1.3fr) auto;gap:16px;align-items:center}
+.gruss h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.01em}
+.gruss p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.suchfeld{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;cursor:text;color:var(--soft);font-size:15px;text-align:left}
+.suchfeld:hover{border-color:var(--accent)}
+.suchfeld span.t{flex:1}
+.status{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--bg2);color:var(--soft);border:none;cursor:default}
+.chip.ok{background:var(--okBg);color:var(--ok)}.chip.neu{background:var(--warnBg);color:var(--warn);cursor:pointer}.chip.fehler{background:var(--errBg);color:var(--err)}
+/* Raster */
+.raster{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:16px;flex:1;min-height:0}
+.spalte{display:flex;flex-direction:column;gap:16px;min-width:0}
+.block h2{display:flex;align-items:center;gap:8px}
+.block h2 .rechts{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kachel{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--bg);border:1px solid transparent;cursor:pointer;text-align:left;transition:background .15s,transform .15s;min-width:0}
+.kachel:hover{background:var(--accentBg);transform:translateY(-1px)}
+.kachel .ic{width:38px;height:38px;border-radius:11px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;background:var(--card)}
+.kachel .ic img{width:38px;height:38px}.kachel .ic img.klein{width:24px;height:24px}
+.kachel b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kachel small{display:block;color:var(--soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kachel>span:last-child{min-width:0}
+/* Werkzeuge */
+.werkzeuge{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.schnellsuche form{display:flex;gap:8px;margin-top:4px}
+.schnellsuche input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;font-size:14.5px}
+.schnellsuche button,.knopf{border:none;border-radius:12px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.knopf.zweit{background:var(--accentBg);color:var(--accent)}
+.beispiele{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.beispiele button{border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.beispiele button:hover{color:var(--accent)}
+.karte-tipp p{margin:0 0 12px;color:var(--soft);font-size:13.5px;line-height:1.5}
+/* Liste zuletzt */
+.liste{list-style:none;margin:0;padding:0}
+.liste li button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer}
+.liste li button:hover{background:var(--accentBg)}
+.liste .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.liste small{color:var(--soft);font-size:12px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+/* rechts */
+.baumblock{display:flex;flex-direction:column;min-height:420px;max-height:calc(100vh - 220px)}
+.baumblock .baum{flex:1;min-height:0}
+details.block>summary{cursor:pointer;list-style:none;font-size:12px;letter-spacing:.14em;color:var(--faint);font-weight:600;text-transform:uppercase}
+details.block>summary::-webkit-details-marker{display:none}
+details.block>summary::after{content:" ▸"}details.block[open]>summary::after{content:" ▾"}
+.schalter{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .schalter label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;cursor:pointer}
 .schalter small{color:var(--soft);display:block;font-size:12px}
 .sw{position:relative;width:40px;height:22px;flex:0 0 40px}
-.sw input{opacity:0;width:0;height:0}
-.sw span{position:absolute;inset:0;background:var(--line);border-radius:22px;transition:.2s}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:22px;transition:.2s;pointer-events:none}
 .sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(18px)}
-.tipps{color:var(--soft);font-size:13.5px;line-height:1.6}.tipps b{color:var(--ink);font-weight:600}
-.version{color:var(--faint);font-size:12px;margin-top:6px}
+.sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .upd{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
 .upd .txt{flex:1;font-size:13.5px;color:var(--soft);min-width:200px}
-.upd button{border:none;border-radius:10px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;background:var(--accentBg);color:var(--accent);font-weight:600}
-.upd button.haupt{background:var(--accent);color:#fff}
-.upd button:disabled{opacity:.5;cursor:default}
-.balken{height:6px;border-radius:6px;background:var(--line);overflow:hidden;width:100%;display:none}
+.balken{height:6px;border-radius:6px;background:var(--line);overflow:hidden;width:100%}
 .balken i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
-.neu-hinweis{display:none;background:#E7F3EC;color:#24503A;border-radius:12px;padding:10px 14px;font-size:13.5px}
+.tipps{color:var(--soft);font-size:13px;line-height:1.7}
+.hinweis-neu{background:var(--okBg);color:var(--ok);border-radius:12px;padding:10px 14px;font-size:13.5px}
+/* Befehlspalette */
+.palette-hg{position:fixed;inset:0;background:rgba(20,26,36,.38);display:none;align-items:flex-start;justify-content:center;padding-top:9vh;z-index:50}
+.palette-hg.an{display:flex}
+.palette{width:min(720px,94vw);background:var(--card);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;max-height:76vh}
+.palette .eingabe{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.palette input{flex:1;border:none;outline:none;background:none;color:var(--ink);font:inherit;font-size:17px}
+.palette .ergebnisse{overflow:auto;padding:6px}
+.palette .grp{font-size:11px;letter-spacing:.12em;color:var(--faint);font-weight:650;text-transform:uppercase;padding:10px 12px 4px}
+.palette [role=option]{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;cursor:pointer}
+.palette [role=option][aria-selected=true]{background:var(--accentBg)}
+.palette [role=option] .ic{width:28px;height:28px;border-radius:8px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:15px;background:var(--bg)}
+.palette [role=option] .ic img{width:28px;height:28px}
+.palette [role=option] .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.palette [role=option] small{color:var(--soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.palette .fuss{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;flex-wrap:wrap}
+/* schmal / „mobil“ */
+@media (max-width:1100px){.kopf{grid-template-columns:1fr 1fr}.status{grid-column:1/-1;justify-content:flex-start}.raster{grid-template-columns:1fr}.baumblock{max-height:none;min-height:360px}}
+@media (max-width:720px){.kopf{grid-template-columns:1fr}.werkzeuge{grid-template-columns:1fr}.seite{padding:8px 10px 20px}.gruss h1{font-size:22px}.kacheln{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style></head><body>
-<div class="start">
- <div class="spalte">
-  <div class="block gruss"><h1 id="gruss">Hallo, Enton</h1><p id="datum"></p></div>
-  <div class="neu-hinweis" id="neu"></div>
-  <div class="block"><h2>Ordner</h2><div class="karten" id="ordner"></div></div>
-  <div class="block"><h2>Einstellungen</h2><div class="schalter" id="schalter"></div>
-   <div class="upd"><span class="txt" id="utxt">Version …</span><button id="upruef">Nach Updates suchen</button><button class="haupt" id="uinst" style="display:none">Jetzt aktualisieren</button><div class="balken" id="ubalken"><i></i></div></div></div>
-  <div class="block tipps"><h2>Kurz erklärt</h2>
-   <b>Programme</b> starten mit einem Klick in der Leiste oben. <b>Web-Apps</b> öffnen als Reiter, Anmeldungen bleiben gespeichert.<br>
-   <b>Ordner</b> im Baum aufklappen, <b>Dateien</b> anklicken: PDF/HTML/Bilder als Reiter, Word/Excel in Office.<br>
-   <b>Strg + Alt + X</b> Claude ein/aus · <b>F11</b> Vollbild · <b>Strg + W</b> Reiter schließen · <b>Strg + Tab</b> nächster Reiter.</div>
- </div>
- <div class="spalte"><div class="block baumblock" id="baum"><h2>Desktop</h2></div></div>
+<main class="seite">
+  <header class="kopf">
+    <div class="gruss"><h1 id="gruss">Hallo, Enton</h1><p id="datum"></p></div>
+    <button class="suchfeld" id="suchfeld" type="button" aria-haspopup="dialog" aria-label="Suchen: Apps, Ordner, Dateien, Geräte (Strg+K)">
+      <span aria-hidden="true">🔎</span><span class="t">Apps, Ordner, Dateien oder Geräte suchen …</span><kbd>Strg K</kbd></button>
+    <div class="status" aria-live="polite"><span class="chip" id="chipUpdate">Version …</span></div>
+  </header>
+  <div class="hinweis-neu" id="neu" hidden></div>
+
+  <div class="raster">
+    <div class="spalte">
+      <section class="block" aria-labelledby="hSchnell"><h2 id="hSchnell">Schnellzugriff <span class="rechts"><small class="tipps">zuletzt genutzt zuerst</small></span></h2>
+        <div class="kacheln" id="schnell"><div class="skelett"></div><div class="skelett"></div><div class="skelett"></div><div class="skelett"></div></div></section>
+
+      <div class="werkzeuge">
+        <section class="block schnellsuche" aria-labelledby="hGs"><h2 id="hGs">Gerätesuche</h2>
+          <form id="gsForm" role="search"><input id="gsText" placeholder="z. B. Stromquelle 0-30V 1kA 30kW" aria-label="Gerät suchen: Freitext, Werte oder Bestellnummer" autocomplete="off"><button type="submit">Suchen</button></form>
+          <div class="beispiele" aria-label="Beispiele"><button type="button">0-60V 100A 3kW</button><button type="button">230V 50Hz 5kVA</button><button type="button">Elektronische Last 1000V</button></div>
+        </section>
+        <section class="block karte-tipp" aria-labelledby="hMap"><h2 id="hMap">EPS-Map</h2>
+          <p>Alle Programme, Verbindungen und der Ablauf von der Anfrage bis zur Rechnung.</p>
+          <button class="knopf zweit" type="button" id="mapAuf">Karte öffnen</button></section>
+      </div>
+
+      <section class="block" aria-labelledby="hZul"><h2 id="hZul">Zuletzt geöffnet</h2><ul class="liste" id="zuletzt"></ul></section>
+      <section class="block" aria-labelledby="hOrd"><h2 id="hOrd">Arbeitsordner</h2><div class="kacheln" id="ordner"></div></section>
+    </div>
+
+    <div class="spalte">
+      <section class="block baumblock" id="baum" aria-labelledby="hDesk"><h2 id="hDesk">Desktop</h2></section>
+      <details class="block" id="einst"><summary>Einstellungen &amp; Updates</summary>
+        <div class="schalter" id="schalter"></div>
+        <div class="upd"><span class="txt" id="utxt">Version …</span>
+          <button class="knopf zweit" type="button" id="upruef">Nach Updates suchen</button>
+          <button class="knopf" type="button" id="uinst" hidden>Jetzt aktualisieren</button>
+          <div class="balken" id="ubalken" hidden><i></i></div></div>
+        <div class="upd"><span class="txt">„Zuletzt geöffnet“ und die Reihenfolge im Schnellzugriff werden nur auf diesem PC gespeichert.</span>
+          <button class="knopf zweit" type="button" id="verlauf">Verlauf löschen</button></div>
+      </details>
+      <section class="block tipps" aria-labelledby="hTipp"><h2 id="hTipp">Tastenkürzel</h2>
+        <kbd>Strg K</kbd> Suchen · <kbd>Strg Alt X</kbd> Claude ein/aus · <kbd>F11</kbd> Vollbild · <kbd>Strg W</kbd> Reiter schließen · <kbd>Strg Tab</kbd> nächster Reiter · <kbd>F5</kbd> neu laden</section>
+    </div>
+  </div>
+</main>
+
+<div class="palette-hg" id="paletteHg">
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Suchen">
+    <div class="eingabe"><span aria-hidden="true">🔎</span>
+      <input id="pIn" role="combobox" aria-expanded="true" aria-controls="pListe" aria-autocomplete="list" placeholder="Suchen: Apps, Ordner, Dateien, Geräte …" autocomplete="off"><kbd>Esc</kbd></div>
+    <div class="ergebnisse" id="pListe" role="listbox" aria-label="Ergebnisse"></div>
+    <div class="fuss"><span><kbd>↑</kbd> <kbd>↓</kbd> auswählen</span><span><kbd>Enter</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></div>
+  </div>
 </div>
+
 <script>
-const h = new Date().getHours();
-document.getElementById("gruss").textContent = (h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend") + ", Enton";
-document.getElementById("datum").textContent = new Date().toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
-(async () => {
-  JSON.parse(await ruf("ordner")).forEach(o => {
-    const k = document.createElement("div"); k.className = "karte";
-    k.innerHTML = `<span class="sym" style="background:${o.farbe}">${o.sym}</span><span><b>${o.titel}</b><small>${o.info}</small></span>`;
-    k.onclick = () => ruf("oeffneOrdner", o.ziel, o.titel); document.getElementById("ordner").appendChild(k);
+const $ = id => document.getElementById(id);
+const jetzt = new Date();
+$("gruss").textContent = H.gruss(jetzt.getHours()) + ", Enton";
+$("datum").textContent = jetzt.toLocaleDateString("de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+let daten = {schnell: [], zuletzt: [], ordner: []}, alleApps = [];
+
+const icoHtml = a => a.ico === "eps" ? `<img class="klein" src="eps.png" alt="">` : a.ico ? `<img src="${H.esc(a.ico)}" alt="">`
+  : `<span>${H.esc(a.mono || "•")}</span>`;
+const artText = a => ({pc: "Programm", web: "Webseite", ordner: "Ordner", datei: "Datei", seite: "Homescreen", start: "Homescreen"})[a.art] || "";
+
+function kachel(titel, unter, icon, farbe, aktion) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "kachel";
+  b.innerHTML = `<span class="ic" aria-hidden="true" style="${farbe ? "background:" + H.esc(farbe) : ""}">${icon}</span><span><b>${H.esc(titel)}</b><small>${H.esc(unter)}</small></span>`;
+  b.onclick = aktion; return b;
+}
+
+function zeigeSchnell() {
+  const box = $("schnell"); box.innerHTML = "";
+  if (!daten.schnell.length) return zustand(box, "leer", "Noch nichts genutzt – starte Apps über die Leiste oben.");
+  daten.schnell.forEach(a => box.appendChild(kachel(a.titel, artText(a), icoHtml(a), a.ico ? "" : a.farbe, () => ruf("oeffneApp", a.id))));
+}
+function zeigeZuletzt() {
+  const ul = $("zuletzt"); ul.innerHTML = "";
+  if (!daten.zuletzt.length) return zustand(ul, "leer", "Hier erscheinen Dateien und Ordner, die du im Homescreen öffnest.");
+  daten.zuletzt.forEach(d => {
+    const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
+    b.innerHTML = `<span aria-hidden="true">${symbol(d)}</span><span class="nm">${H.esc(d.name)}</span><small title="${H.esc(d.pfad)}">${H.esc(d.ort)}</small>`;
+    b.onclick = () => ruf("oeffnePfad", d.pfad); li.appendChild(b); ul.appendChild(li);
   });
-  const e = JSON.parse(await ruf("einstellungen"));
-  const S = [["autostart", "Mit Windows starten", "Startet beim Anmelden automatisch"],
-             ["vollbild", "Im Vollbild starten", "F11 schaltet jederzeit um"],
-             ["claude_leiste", "Claude-Leiste beim Start zeigen", "Strg + Alt + X schaltet um"],
-             ["auto_update", "Updates automatisch installieren", "Beim Start nach neuen Versionen suchen und einspielen"]];
-  S.forEach(([k, t, u]) => {
+}
+function zeigeOrdner() {
+  const box = $("ordner"); box.innerHTML = "";
+  daten.ordner.forEach(o => box.appendChild(kachel(o.titel, o.info, H.esc(o.sym), o.farbe, () => ruf("oeffneOrdner", o.ziel, o.titel))));
+}
+
+// ---------------------------------------------------------------- Update-Anzeige (per Signal, kein Dauer-Abfragen)
+function zeigeUpdate(u) {
+  const chip = $("chipUpdate");
+  const t = {pruefe: "Suche Updates …", lade: `Lade Update ${u.prozent || 0} %`, fertig: "Neustart …", neu: `Update ${u.version} verfügbar`,
+             aktuell: `Version ${daten.version} · aktuell`, fehler: "Update-Prüfung fehlgeschlagen"}[u.stand] || `Version ${daten.version || ""}`;
+  chip.textContent = t;
+  chip.className = "chip " + ({aktuell: "ok", neu: "neu", fehler: "fehler"}[u.stand] || "");
+  chip.onclick = u.stand === "neu" ? () => { $("einst").open = true; $("uinst").focus(); } : null;
+  if (u.text) $("utxt").textContent = u.text;
+  $("upruef").disabled = ["pruefe", "lade", "fertig"].includes(u.stand);
+  $("uinst").hidden = u.stand !== "neu"; $("uinst").textContent = "Jetzt auf " + (u.version || "") + " aktualisieren";
+  $("ubalken").hidden = !["lade", "fertig"].includes(u.stand); $("ubalken").firstElementChild.style.width = (u.prozent || 0) + "%";
+}
+$("upruef").onclick = () => ruf("updatePruefen");
+$("verlauf").onclick = () => { ruf("verlaufLeeren"); toast("Verlauf gelöscht"); };
+$("uinst").onclick = () => ruf("updateInstallieren");
+
+// ---------------------------------------------------------------- Einstellungen
+async function zeigeEinstellungen() {
+  const e = await rufJson("einstellungen"), box = $("schalter"); box.innerHTML = "";
+  [["autostart", "Mit Windows starten", "Startet beim Anmelden automatisch"],
+   ["vollbild", "Im Vollbild starten", "F11 schaltet jederzeit um"],
+   ["claude_leiste", "Claude-Leiste beim Start zeigen", "Strg + Alt + X schaltet um"],
+   ["auto_update", "Updates automatisch installieren", "Beim Start nach neuen Versionen suchen und einspielen"]].forEach(([k, t, u]) => {
     const l = document.createElement("label");
-    l.innerHTML = `<span>${t}<small>${u}</small></span><span class="sw"><input type="checkbox" ${e[k] ? "checked" : ""}><span></span></span>`;
-    l.querySelector("input").onchange = ev => ruf("setzeEinstellung", k, ev.target.checked).then(ok => { if (!ok) toast("Konnte nicht gespeichert werden"); });
-    document.getElementById("schalter").appendChild(l);
+    l.innerHTML = `<span>${H.esc(t)}<small>${H.esc(u)}</small></span><span class="sw"><input type="checkbox" role="switch" ${e[k] ? "checked" : ""}><span></span></span>`;
+    const i = l.querySelector("input");
+    i.onchange = async () => {
+      const ok = await ruf("setzeEinstellung", k, i.checked).catch(() => false);
+      if (!ok) { i.checked = !i.checked; toast("Konnte nicht gespeichert werden"); } else toast("Gespeichert");
+    };
+    box.appendChild(l);
   });
-  document.getElementById("utxt").textContent = "EPS-Homescreen " + e.version;
-  if (new URLSearchParams(location.search).get("aktualisiert")) { const n = document.getElementById("neu"); n.style.display = "block"; n.textContent = "Aktualisiert auf Version " + e.version + "."; }
-  await baum(document.getElementById("baum"), e.desktop);
-  const T = document.getElementById("utxt"), P = document.getElementById("upruef"), I = document.getElementById("uinst"), B = document.getElementById("ubalken");
-  let letzter = "";
-  async function zeigen() {
-    const u = JSON.parse(await ruf("updateStatus"));
-    if (u.text) T.textContent = u.text;
-    P.disabled = ["pruefe", "lade", "fertig"].includes(u.stand);
-    I.style.display = u.stand === "neu" ? "" : "none"; I.textContent = "Jetzt auf " + u.version + " aktualisieren";
-    B.style.display = ["lade", "fertig"].includes(u.stand) ? "block" : "none"; B.firstChild.style.width = (u.prozent || 0) + "%";
-    letzter = u.stand;
+}
+
+// ---------------------------------------------------------------- Gerätesuche (öffnet den Reiter mit Suchtext)
+$("gsForm").onsubmit = ev => { ev.preventDefault(); const t = $("gsText").value.trim(); ruf("geraetesucheOeffnen", t); };
+document.querySelectorAll(".beispiele button").forEach(b => b.onclick = () => { $("gsText").value = b.textContent; ruf("geraetesucheOeffnen", b.textContent); });
+$("mapAuf").onclick = () => ruf("oeffneApp", "map");
+
+// ---------------------------------------------------------------- Befehlspalette (Strg+K)
+const palette = (() => {
+  const hg = $("paletteHg"), inp = $("pIn"), liste = $("pListe");
+  let auswahl = 0, eintraege = [], auftrag = 0, dateien = null, dateiStatus = "", vorher = null, zeit;
+  const ausfuehren = e => { schliessen(); e.aktion(); };
+  function basis() {
+    const a = alleApps.filter(x => x.dock !== false).map(x => ({gruppe: "Apps", titel: x.titel, stichworte: x.gruppe + " " + artText(x) + " " + x.id,
+      unter: x.gruppe, icon: icoHtml(x), aktion: () => ruf("oeffneApp", x.id), gewicht: daten.schnell.some(s => s.id === x.id) ? 3 : 0}));
+    const o = daten.ordner.map(x => ({gruppe: "Ordner", titel: x.titel, stichworte: x.info, unter: x.info, icon: H.esc(x.sym), aktion: () => ruf("oeffneOrdner", x.ziel, x.titel)}));
+    const z = daten.zuletzt.map(x => ({gruppe: "Zuletzt geöffnet", titel: x.name, stichworte: x.ort, unter: x.ort, icon: symbol(x), aktion: () => ruf("oeffnePfad", x.pfad), gewicht: 2}));
+    return [...z, ...a, ...o];
   }
-  P.onclick = () => { ruf("updatePruefen"); setTimeout(zeigen, 200); };
-  I.onclick = () => { ruf("updateInstallieren"); setTimeout(zeigen, 200); };
-  setInterval(zeigen, 700);
+  function zeichnen() {
+    const q = inp.value.trim();
+    eintraege = q ? H.filtern(basis(), q, 6) : [...basis().filter(e => e.gruppe === "Zuletzt geöffnet").slice(0, 5),
+      ...daten.schnell.map(x => ({gruppe: "Schnellzugriff", titel: x.titel, unter: artText(x), icon: icoHtml(x), aktion: () => ruf("oeffneApp", x.id)}))];
+    if (q) {
+      eintraege.push({gruppe: "Aktionen", titel: `Gerätesuche: „${q}“`, unter: "EPS-Connector", icon: "🔎", aktion: () => ruf("geraetesucheOeffnen", q)});
+      (dateien || []).forEach(d => eintraege.push({gruppe: "Dateien auf dem Desktop", titel: d.name, unter: d.ort, icon: symbol(d), aktion: () => ruf("oeffnePfad", d.pfad)}));
+    }
+    auswahl = Math.min(auswahl, Math.max(0, eintraege.length - 1));
+    liste.innerHTML = ""; let gruppe = "";
+    eintraege.forEach((e, i) => {
+      if (e.gruppe !== gruppe) { gruppe = e.gruppe; const g = document.createElement("div"); g.className = "grp"; g.textContent = gruppe; g.setAttribute("role", "presentation"); liste.appendChild(g); }
+      const d = document.createElement("div"); d.setAttribute("role", "option"); d.id = "p" + i; d.setAttribute("aria-selected", String(i === auswahl));
+      d.innerHTML = `<span class="ic" aria-hidden="true">${e.icon || ""}</span><span class="t">${H.esc(e.titel)}</span><small>${H.esc(e.unter || "")}</small>`;
+      d.onclick = () => ausfuehren(e); d.onmousemove = () => { if (auswahl !== i) { auswahl = i; markieren(); } };
+      liste.appendChild(d);
+    });
+    if (q && dateiStatus) { const s = document.createElement("div"); s.className = "zustand " + (dateiStatus.startsWith("Fehler") ? "fehler" : dateiStatus === "laden" ? "laden" : "leer");
+      s.innerHTML = dateiStatus === "laden" ? `<span class="spinner" aria-hidden="true"></span><span>Suche auf dem Desktop …</span>` : `<span>${H.esc(dateiStatus)}</span>`; liste.appendChild(s); }
+    if (!eintraege.length && !dateiStatus) zustand(liste, "leer", "Keine Treffer.");
+    markieren();
+  }
+  function markieren() {
+    liste.querySelectorAll("[role=option]").forEach((d, i) => d.setAttribute("aria-selected", String(i === auswahl)));
+    const akt = $("p" + auswahl); inp.setAttribute("aria-activedescendant", akt ? akt.id : "");
+    if (akt) akt.scrollIntoView({block: "nearest"});
+  }
+  function dateiSuche() {
+    const q = inp.value.trim(); dateien = null;
+    if (q.length < 2) { dateiStatus = ""; return zeichnen(); }
+    dateiStatus = "laden"; zeichnen();
+    const nr = String(++auftrag); clearTimeout(zeit);
+    zeit = setTimeout(() => ruf("sucheDateien", nr, q).catch(f => { dateiStatus = "Fehler: " + f.message; zeichnen(); }), 250);
+  }
+  bereit.then(b => b.suchErgebnis.connect((nr, json) => {
+    if (nr !== String(auftrag)) return;                      // veraltete Antwort
+    const d = JSON.parse(json);
+    if (d.fehler) { dateien = []; dateiStatus = "Fehler: " + d.fehler; } else { dateien = d.treffer; dateiStatus = d.treffer.length ? "" : "Keine Dateien gefunden."; }
+    zeichnen();
+  })).catch(() => {});
+  function auf() { vorher = document.activeElement; hg.classList.add("an"); inp.value = ""; dateien = null; dateiStatus = ""; auswahl = 0; zeichnen(); setTimeout(() => inp.focus(), 0); }
+  function schliessen() { hg.classList.remove("an"); if (vorher && vorher.focus) vorher.focus(); }
+  inp.addEventListener("input", () => { auswahl = 0; dateiSuche(); });
+  inp.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); auswahl = Math.min(auswahl + 1, eintraege.length - 1); markieren(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); auswahl = Math.max(auswahl - 1, 0); markieren(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (eintraege[auswahl]) ausfuehren(eintraege[auswahl]); }
+    else if (e.key === "Escape") { e.preventDefault(); schliessen(); }
+    else if (e.key === "Tab") { e.preventDefault(); }       // Fokus bleibt im Dialog
+  });
+  hg.addEventListener("mousedown", e => { if (e.target === hg) schliessen(); });
+  return {auf, schliessen};
 })();
+window.palette = palette;
+$("suchfeld").onclick = () => palette.auf();
+document.addEventListener("keydown", e => { if (e.ctrlKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); palette.auf(); } });
+
+// ---------------------------------------------------------------- Laden
+async function laden() {
+  try {
+    daten = await rufJson("startDaten");
+  } catch (f) {
+    zustand($("schnell"), "fehler", "Startseite konnte nicht geladen werden: " + f.message, laden); return;
+  }
+  zeigeSchnell(); zeigeZuletzt(); zeigeOrdner(); zeigeUpdate(daten.update);
+  $("utxt").textContent = daten.update.text || "EPS-Homescreen " + daten.version;
+  if (new URLSearchParams(location.search).get("aktualisiert")) { const n = $("neu"); n.hidden = false; n.textContent = "Aktualisiert auf Version " + daten.version + "."; }
+  rufJson("apps").then(a => alleApps = a).catch(() => {});
+  zeigeEinstellungen().catch(f => zustand($("schalter"), "fehler", f.message));
+  if (!$("baum").querySelector(".baum")) baum($("baum"), daten.desktop);
+}
+bereit.then(b => {
+  b.updateGeaendert.connect(json => zeigeUpdate(JSON.parse(json)));
+  b.appsGeaendert.connect(async () => { try { daten = {...daten, ...(await rufJson("startDaten"))}; zeigeSchnell(); zeigeZuletzt(); alleApps = await rufJson("apps"); } catch (_) {} });
+}).catch(() => {});
+document.addEventListener("visibilitychange", async () => {   // „Zuletzt geöffnet“ beim Zurückkehren auffrischen
+  if (document.hidden) return;
+  try { const d = await rufJson("startDaten"); daten = {...daten, ...d}; zeigeSchnell(); zeigeZuletzt(); } catch (_) {}
+});
+laden();
 </script></body></html>

@@ -3,6 +3,7 @@
 <title>Gerätesuche</title>
 <link rel="stylesheet" href="stil.css">
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="hilfen.js"></script>
 <script src="gemeinsam.js"></script>
 <style>
 html,body{height:100%}
@@ -118,12 +119,16 @@ document.addEventListener("click", ev => {
 });
 let zeitgeber;
 async function suchen() {
-  const e = JSON.parse(await ruf("geraetesuche", $("q").value, $("auto").checked, $("knapp").checked));
-  anzeigen(e);
+  try {
+    const e = JSON.parse(await ruf("geraetesuche", $("q").value, $("auto").checked, $("knapp").checked));
+    anzeigen(e);
+  } catch (f) { $("stand").textContent = "Gerätesuche nicht verfügbar: " + f.message; }
 }
 $("q").addEventListener("input", () => { clearTimeout(zeitgeber); zeitgeber = setTimeout(suchen, 280); });
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(zeitgeber); suchen(); } });
 $("los").onclick = suchen;
 $("auto").onchange = $("knapp").onchange = suchen;
+window.suchtextSetzen = q => { $("q").value = new URLSearchParams(q).get("q") || ""; suchen(); };
+$("q").value = new URLSearchParams(location.search).get("q") || "";
 suchen();
 </script></body></html>
