@@ -284,7 +284,7 @@
    "f": [
     "tools"
    ],
-   "d": "KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen. Über den EPS-Weclapp-Server (in der Claude-Desktop-App eingetragen) liest Claude Kunden, Artikel und Belege direkt aus Weclapp – nur lesen."
+   "d": "KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen. Über die Erweiterung „EPS-Weclapp“ in der Claude-Desktop-App liest Claude Kunden, Artikel und Belege direkt aus Weclapp – nur lesen."
   },
   {
    "id": "docker",
@@ -570,8 +570,7 @@
   {
    "a": "claude",
    "b": "weclapp",
-   "t": "liest Weclapp (EPS-Weclapp-Server)",
-   "k": "geplant",
+   "t": "liest Weclapp (EPS-Weclapp-Erweiterung)",
    "f": [
     "tools"
    ],
