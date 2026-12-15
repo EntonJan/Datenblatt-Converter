@@ -20,7 +20,7 @@ WEB = Path(__file__).resolve().parents[1] / "src" / "eps_homescreen" / "web"
     ((WEB / "eps-map.json").as_uri(), False),                     # keine Nicht-HTML-Dateien als Seite
     ((WEB / ".." / "app.py").as_uri(), False),
     ((WEB / ".." / ".." / ".." / "README.md").as_uri(), False),
-    (Path("/etc/passwd").as_uri(), False),
+    ((Path(WEB.anchor) / "etc" / "passwd").as_uri(), False),   # absolut auf Linux und Windows
     ("https://evil.example/start.html", False),
     ("http://localhost/start.html", False),
     ("file://server/freigabe/start.html", False),                 # UNC-Pfad
