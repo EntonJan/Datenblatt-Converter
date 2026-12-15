@@ -125,6 +125,12 @@ class Bruecke(QObject):
         except Exception as e:  # noqa: BLE001
             return json.dumps({"fehler": str(e)}, ensure_ascii=False)
 
+    @Slot(result=str)
+    def kartenDaten(self):
+        """Aktuelle EPS-Map: GitHub (gepflegte Fassung) → Zwischenspeicher → mitgelieferte Datei."""
+        from . import karte
+        return json.dumps(karte.laden(), ensure_ascii=False)
+
     @Slot()
     def programmeMenue(self):
         self.f.programme_menue()

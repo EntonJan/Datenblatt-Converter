@@ -1,0 +1,877 @@
+{
+ "stand": "2026-12-15",
+ "hinweis": "Daten der EPS-Map im Homescreen. Wird bei jeder Änderung an Programmen, Verbindungen oder Abläufen gepflegt; der Homescreen lädt diese Datei beim Öffnen der Karte.",
+ "cluster": [
+  {
+   "t": "Außen",
+   "x": 20,
+   "y": 150,
+   "w": 220,
+   "h": 680,
+   "f": "#EEF1F6",
+   "c": "#8E9AAB"
+  },
+  {
+   "t": "Kommunikation & Vertrieb",
+   "x": 258,
+   "y": 70,
+   "w": 452,
+   "h": 330,
+   "f": "#EAF1FB",
+   "c": "#5F82B6"
+  },
+  {
+   "t": "Web",
+   "x": 728,
+   "y": 70,
+   "w": 452,
+   "h": 330,
+   "f": "#EEEAF8",
+   "c": "#7F6AB3"
+  },
+  {
+   "t": "Warenwirtschaft & Daten",
+   "x": 728,
+   "y": 430,
+   "w": 452,
+   "h": 400,
+   "f": "#E9F5EF",
+   "c": "#3F8D68"
+  },
+  {
+   "t": "Eigene Tools",
+   "x": 258,
+   "y": 430,
+   "w": 452,
+   "h": 400,
+   "f": "#FBF1E6",
+   "c": "#B7834A"
+  },
+  {
+   "t": "Entwicklung",
+   "x": 1198,
+   "y": 70,
+   "w": 244,
+   "h": 760,
+   "f": "#F2F2F4",
+   "c": "#7D8592"
+  }
+ ],
+ "knoten": [
+  {
+   "id": "kunden",
+   "n": "Kunden",
+   "r": "Anfragen · Bestellungen",
+   "s": "🏭",
+   "x": 130,
+   "y": 250,
+   "f": [
+    "kunde"
+   ],
+   "d": "Industrie, Forschung und Handel. Kunden fragen per E-Mail, über die Homepage oder den Produktkonfigurator an und erhalten Angebote, Auftragsbestätigungen und Rechnungen."
+  },
+  {
+   "id": "hersteller",
+   "n": "Lieferanten",
+   "r": "Hersteller · Einkauf",
+   "s": "🏗️",
+   "x": 130,
+   "y": 480,
+   "f": [
+    "kunde",
+    "daten"
+   ],
+   "d": "Unsere Hersteller und Lieferanten. Sie erhalten unsere Bestellungen, schicken Bestellbestätigung und Ware – und liefern die Datenblätter, oft fremdsprachig."
+  },
+  {
+   "id": "spedition",
+   "n": "Spedition",
+   "r": "Dachser u. a.",
+   "s": "🚚",
+   "x": 130,
+   "y": 700,
+   "f": [
+    "kunde"
+   ],
+   "d": "Gespeicherte Speditionen. Geplant: Beim Erstellen des Lieferscheins geht automatisch eine Frachtanfrage (unsere PLZ → Kunden-PLZ, Gewicht) per E-Mail raus; die Antwort liefert die Frachtkosten für die Rechnung."
+  },
+  {
+   "id": "outlook",
+   "n": "Outlook",
+   "r": "E-Mail · Anfragen",
+   "s": "✉️",
+   "x": 375,
+   "y": 160,
+   "app": "outlook",
+   "f": [
+    "kunde"
+   ],
+   "d": "Postfach bei Hetzner (Outlook klassisch, Webmail und in Weclapp eingebunden – überall dasselbe Postfach). Anfragen, Bestellungen und Bestellbestätigungen werden in die Ordner unter „Arbeitssystem“ einsortiert – in Outlook oder direkt in Weclapp. Der EPS-Connector liest diese Ordner."
+  },
+  {
+   "id": "teams",
+   "n": "Teams",
+   "r": "Interne Absprachen",
+   "s": "💬",
+   "x": 595,
+   "y": 160,
+   "app": "teams-web",
+   "f": [],
+   "d": "Für Geschäftscalls zum Planen (und die Berufsschule)."
+  },
+  {
+   "id": "smartlead",
+   "n": "Smartlead",
+   "r": "Kaltakquise · Katalog",
+   "s": "📨",
+   "x": 375,
+   "y": 310,
+   "f": [
+    "kunde"
+   ],
+   "d": "Versendet E-Mail-Sequenzen an Neukunden und den digitalen Katalog an Kunden, die auf Wiedervorlage liegen."
+  },
+  {
+   "id": "apollo",
+   "n": "Apollo.io",
+   "r": "Lead-Datenbank",
+   "s": "🎯",
+   "x": 595,
+   "y": 310,
+   "f": [],
+   "d": "Liefert Kontakte potenzieller Neukunden für die Kaltakquise."
+  },
+  {
+   "id": "homepage",
+   "n": "Homepage",
+   "r": "eps-germany.de · Shop",
+   "s": "🌐",
+   "x": 840,
+   "y": 160,
+   "app": "homepage",
+   "f": [
+    "kunde"
+   ],
+   "d": "Unsere Website mit Shop (WooCommerce) und Anfrageformular. Wird gerade mit der Agentur CHARISMARCOM neu aufgebaut."
+  },
+  {
+   "id": "konfigurator",
+   "n": "Produktkonfigurator",
+   "r": "Plugin auf der Homepage",
+   "s": "🧩",
+   "x": 1066,
+   "y": 160,
+   "app": "konfigurator",
+   "f": [
+    "kunde",
+    "daten",
+    "tools"
+   ],
+   "d": "Kunden filtern Geräte nach Gerätetyp, Spannung, Strom, Leistung und Optionen, legen Treffer in den Anfragekorb und schicken eine EPS-Anfrage ab."
+  },
+  {
+   "id": "agentur",
+   "n": "CHARISMARCOM",
+   "r": "Agentur Relaunch",
+   "s": "🎨",
+   "x": 953,
+   "y": 310,
+   "f": [],
+   "d": "Webagentur für den Relaunch der Homepage. Gemeinsame To-do-Liste, u. a. URL-Liste für Weiterleitungen."
+  },
+  {
+   "id": "weclapp",
+   "n": "Weclapp",
+   "r": "Warenwirtschaft (ERP)",
+   "s": "📦",
+   "x": 953,
+   "y": 530,
+   "app": "weclapp",
+   "zentral": true,
+   "f": [
+    "kunde",
+    "daten"
+   ],
+   "d": "Unser neues ERP in der Cloud, seit Dezember 2026 live, mit eingebundenem E-Mail-Postfach: Angebote, Aufträge, Bestellungen an Lieferanten, Auftragsbestätigungen, Wareneingang, Lieferschein und Rechnung (E-Rechnung/ZUGFeRD). Geplant: Verpackung/Fracht automatisch berechnen (1 kg = 1 €, mind. 8 €) und Frachtkosten aus der Speditionsantwort übernehmen."
+  },
+  {
+   "id": "selectline",
+   "n": "SelectLine",
+   "r": "Warenwirtschaft · alt",
+   "s": "🗄️",
+   "x": 840,
+   "y": 745,
+   "app": "selectline",
+   "f": [
+    "daten"
+   ],
+   "d": "Bisherige Warenwirtschaft. Ihre Stammdaten (Artikel, Datenblattfelder, Optionen) werden exportiert und nach Weclapp übernommen."
+  },
+  {
+   "id": "export",
+   "n": "Stammdaten-Export",
+   "r": "CSV · Import-Paket",
+   "s": "📑",
+   "x": 1066,
+   "y": 745,
+   "app": "import",
+   "f": [
+    "daten"
+   ],
+   "d": "Aufbereitete Exportdateien aus SelectLine: Geräte, Optionsartikel, Serien und Optionen je Gerät als Import-Paket für Weclapp – und Quelle der Gerätedaten des Konfigurators."
+  },
+  {
+   "id": "produktsuche",
+   "n": "EPS-Connector",
+   "r": "Desktop-App · Vertrieb",
+   "s": "🔎",
+   "x": 375,
+   "y": 530,
+   "app": "produktsuche",
+   "f": [
+    "kunde",
+    "tools"
+   ],
+   "d": "Unser internes Werkzeug (bisher „Produktsuche“): findet zu einer Anfrage passende EPS-Geräte und liest die Anfrage- und Bestellordner aus Outlook (die Weclapp-Schnittstelle gibt keinen Posteingang heraus). Die Gerätesuche gibt es auch als Reiter im Homescreen. Geplant: legt Angebot, Auftrag und Auftragsbestätigung direkt in Weclapp an."
+  },
+  {
+   "id": "converter",
+   "n": "Datenblatt-Converter",
+   "r": "PDF → EPS-Datenblatt",
+   "s": "📄",
+   "x": 375,
+   "y": 690,
+   "app": "converter",
+   "f": [
+    "daten",
+    "tools"
+   ],
+   "d": "Wandelt Hersteller-Datenblätter (PDF, auch fremdsprachig) in EPS-Datenblätter im eigenen Design um."
+  },
+  {
+   "id": "homescreen",
+   "n": "EPS-Homescreen",
+   "r": "Startzentrale",
+   "s": "🏠",
+   "x": 595,
+   "y": 775,
+   "f": [
+    "tools"
+   ],
+   "d": "Diese App: startet alle Programme, öffnet Ordner und Webseiten als Reiter, hat Claude an der Seite, die EPS-Map und die Gerätesuche des EPS-Connectors. Aktualisiert sich selbst über GitHub."
+  },
+  {
+   "id": "github",
+   "n": "GitHub",
+   "r": "Code · Updates",
+   "s": "🐙",
+   "x": 1320,
+   "y": 330,
+   "app": "github",
+   "f": [
+    "tools"
+   ],
+   "d": "Hier liegt der Programmcode. Neue Versionen werden automatisch gebaut und als Update an EPS-Connector, Converter und Homescreen verteilt."
+  },
+  {
+   "id": "claude",
+   "n": "Claude",
+   "r": "KI-Assistenz",
+   "s": "✳️",
+   "x": 1320,
+   "y": 530,
+   "app": "claude-projekt",
+   "f": [
+    "tools"
+   ],
+   "d": "KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen."
+  },
+  {
+   "id": "docker",
+   "n": "Docker",
+   "r": "Testumgebung",
+   "s": "🐳",
+   "x": 1320,
+   "y": 170,
+   "app": "docker",
+   "f": [
+    "tools"
+   ],
+   "d": "Lokale Testumgebung: WordPress mit dem Konfigurator-Plugin, bevor etwas auf die Homepage kommt."
+  }
+ ],
+ "kanten": [
+  {
+   "a": "kunden",
+   "b": "homepage",
+   "t": "Shop · Konfigurator",
+   "f": [
+    "kunde"
+   ],
+   "bog": -60
+  },
+  {
+   "a": "homepage",
+   "b": "konfigurator",
+   "t": "eingebunden",
+   "f": [
+    "kunde"
+   ]
+  },
+  {
+   "a": "homepage",
+   "b": "outlook",
+   "t": "Anfrage im EPS-Format",
+   "f": [
+    "kunde"
+   ],
+   "bog": 30
+  },
+  {
+   "a": "konfigurator",
+   "b": "outlook",
+   "t": "EPS-Anfrage (Text + JSON)",
+   "f": [
+    "kunde"
+   ],
+   "bog": -70
+  },
+  {
+   "a": "kunden",
+   "b": "outlook",
+   "t": "Anfrage · Bestellung",
+   "f": [
+    "kunde"
+   ]
+  },
+  {
+   "a": "outlook",
+   "b": "produktsuche",
+   "t": "erkennt Mails im Ordner",
+   "k": "geplant",
+   "f": [
+    "kunde"
+   ]
+  },
+  {
+   "a": "weclapp",
+   "b": "outlook",
+   "t": "gleiches Postfach (IMAP)",
+   "f": [
+    "kunde"
+   ],
+   "bog": 40
+  },
+  {
+   "a": "produktsuche",
+   "b": "homescreen",
+   "t": "Gerätesuche als Reiter",
+   "f": [
+    "tools"
+   ],
+   "bog": -30
+  },
+  {
+   "a": "produktsuche",
+   "b": "weclapp",
+   "t": "Artikel & Preise (API)",
+   "f": [
+    "tools"
+   ],
+   "bog": -30
+  },
+  {
+   "a": "produktsuche",
+   "b": "weclapp",
+   "t": "legt Angebot · Auftrag · AB an",
+   "k": "geplant",
+   "f": [
+    "kunde"
+   ],
+   "bog": 35
+  },
+  {
+   "a": "weclapp",
+   "b": "kunden",
+   "t": "Angebot · AB · Lieferschein · Rechnung",
+   "k": "geplant",
+   "f": [
+    "kunde"
+   ],
+   "bog": -110
+  },
+  {
+   "a": "weclapp",
+   "b": "hersteller",
+   "t": "Bestellung",
+   "k": "geplant",
+   "f": [
+    "kunde"
+   ],
+   "bog": -40
+  },
+  {
+   "a": "hersteller",
+   "b": "outlook",
+   "t": "Bestellbestätigung",
+   "f": [
+    "kunde"
+   ]
+  },
+  {
+   "a": "hersteller",
+   "b": "weclapp",
+   "t": "Ware → Wareneingang",
+   "f": [
+    "kunde"
+   ],
+   "bog": 150
+  },
+  {
+   "a": "weclapp",
+   "b": "spedition",
+   "t": "Frachtanfrage (PLZ, Gewicht)",
+   "k": "geplant",
+   "f": [
+    "kunde"
+   ],
+   "bog": -60
+  },
+  {
+   "a": "spedition",
+   "b": "weclapp",
+   "t": "Frachtpreis → Rechnung",
+   "k": "geplant",
+   "f": [
+    "kunde"
+   ],
+   "bog": -60
+  },
+  {
+   "a": "hersteller",
+   "b": "converter",
+   "t": "Datenblätter (PDF)",
+   "f": [
+    "daten"
+   ]
+  },
+  {
+   "a": "converter",
+   "b": "homepage",
+   "t": "EPS-Datenblätter",
+   "f": [
+    "daten"
+   ],
+   "bog": -90
+  },
+  {
+   "a": "converter",
+   "b": "weclapp",
+   "t": "Datenblätter je Artikel",
+   "k": "geplant",
+   "f": [
+    "daten"
+   ],
+   "bog": 40
+  },
+  {
+   "a": "selectline",
+   "b": "export",
+   "t": "Export",
+   "k": "migration",
+   "f": [
+    "daten"
+   ]
+  },
+  {
+   "a": "export",
+   "b": "weclapp",
+   "t": "Import-Paket",
+   "k": "migration",
+   "f": [
+    "daten"
+   ]
+  },
+  {
+   "a": "export",
+   "b": "konfigurator",
+   "t": "Gerätedaten (geraete.json)",
+   "k": "migration",
+   "f": [
+    "daten"
+   ],
+   "bog": -70
+  },
+  {
+   "a": "weclapp",
+   "b": "konfigurator",
+   "t": "Gerätedaten direkt",
+   "k": "geplant",
+   "f": [
+    "daten"
+   ],
+   "bog": -40
+  },
+  {
+   "a": "apollo",
+   "b": "smartlead",
+   "t": "Leads"
+  },
+  {
+   "a": "smartlead",
+   "b": "kunden",
+   "t": "Kaltakquise · Katalog"
+  },
+  {
+   "a": "teams",
+   "b": "kunden",
+   "t": "Geschäftscalls"
+  },
+  {
+   "a": "agentur",
+   "b": "homepage",
+   "t": "Relaunch"
+  },
+  {
+   "a": "docker",
+   "b": "konfigurator",
+   "t": "Test vor Live-Gang",
+   "f": [
+    "tools"
+   ]
+  },
+  {
+   "a": "github",
+   "b": "produktsuche",
+   "t": "Updates · Checkliste",
+   "f": [
+    "tools"
+   ],
+   "bog": 60
+  },
+  {
+   "a": "github",
+   "b": "homescreen",
+   "t": "Updates",
+   "f": [
+    "tools"
+   ],
+   "bog": 90
+  },
+  {
+   "a": "github",
+   "b": "converter",
+   "t": "Updates",
+   "f": [
+    "tools"
+   ],
+   "bog": 60
+  },
+  {
+   "a": "claude",
+   "b": "github",
+   "t": "entwickelt Code",
+   "f": [
+    "tools"
+   ]
+  },
+  {
+   "a": "claude",
+   "b": "export",
+   "t": "bereitet Daten auf",
+   "f": [
+    "daten",
+    "tools"
+   ],
+   "bog": -40
+  },
+  {
+   "a": "homescreen",
+   "b": "outlook",
+   "t": "startet",
+   "k": "start"
+  },
+  {
+   "a": "homescreen",
+   "b": "teams",
+   "t": "startet",
+   "k": "start"
+  },
+  {
+   "a": "homescreen",
+   "b": "weclapp",
+   "t": "startet",
+   "k": "start"
+  },
+  {
+   "a": "homescreen",
+   "b": "homepage",
+   "t": "startet",
+   "k": "start"
+  },
+  {
+   "a": "homescreen",
+   "b": "selectline",
+   "t": "startet",
+   "k": "start"
+  },
+  {
+   "a": "homescreen",
+   "b": "produktsuche",
+   "t": "startet",
+   "k": "start"
+  },
+  {
+   "a": "homescreen",
+   "b": "converter",
+   "t": "startet",
+   "k": "start"
+  },
+  {
+   "a": "homescreen",
+   "b": "claude",
+   "t": "startet",
+   "k": "start"
+  }
+ ],
+ "tour": [
+  {
+   "t": "Anfrage über die Homepage",
+   "st": "teils",
+   "k": [
+    "kunden",
+    "homepage",
+    "konfigurator",
+    "outlook"
+   ],
+   "e": [
+    [
+     "kunden",
+     "homepage"
+    ],
+    [
+     "homepage",
+     "konfigurator"
+    ],
+    [
+     "homepage",
+     "outlook"
+    ],
+    [
+     "konfigurator",
+     "outlook"
+    ]
+   ],
+   "d": "Der Kunde fragt über das Shopmodul bzw. den Konfigurator an. Die Anfrage kommt in einem festen Format (EPS-Anfrage: Textblock + JSON) im Postfach an."
+  },
+  {
+   "t": "In den Anfrage-Ordner ziehen",
+   "st": "läuft",
+   "k": [
+    "outlook",
+    "kunden"
+   ],
+   "e": [
+    [
+     "kunden",
+     "outlook"
+    ]
+   ],
+   "d": "Wir ziehen die Mail in den passenden Ordner – in Outlook oder direkt im E-Mail-Bereich von Weclapp (gleiches Postfach). Der Ordner sagt dem Connector, um welche Art Vorgang es sich handelt."
+  },
+  {
+   "t": "Angebot in Weclapp anlegen",
+   "st": "geplant",
+   "k": [
+    "outlook",
+    "produktsuche",
+    "weclapp"
+   ],
+   "e": [
+    [
+     "outlook",
+     "produktsuche"
+    ],
+    [
+     "produktsuche",
+     "weclapp"
+    ]
+   ],
+   "d": "Der EPS-Connector erkennt die Anfrage, findet die passenden Geräte und legt in Weclapp das Angebot an – als „Angebot für Kunden“ oder „Angebot für Interessenten“."
+  },
+  {
+   "t": "Angebot an den Kunden",
+   "st": "geplant",
+   "k": [
+    "weclapp",
+    "kunden"
+   ],
+   "e": [
+    [
+     "weclapp",
+     "kunden"
+    ]
+   ],
+   "d": "Das fertige Angebot geht direkt aus Weclapp per E-Mail an den Kunden – mit eurer Absenderadresse."
+  },
+  {
+   "t": "Bestellung kommt",
+   "st": "läuft",
+   "k": [
+    "kunden",
+    "outlook"
+   ],
+   "e": [
+    [
+     "kunden",
+     "outlook"
+    ]
+   ],
+   "d": "Bestellt der Kunde, gleiches Vorgehen: Mail in den passenden Ordner (Bestellungen) verschieben."
+  },
+  {
+   "t": "Auftrag in Weclapp",
+   "st": "geplant",
+   "k": [
+    "outlook",
+    "produktsuche",
+    "weclapp"
+   ],
+   "e": [
+    [
+     "outlook",
+     "produktsuche"
+    ],
+    [
+     "produktsuche",
+     "weclapp"
+    ]
+   ],
+   "d": "Der EPS-Connector erkennt die Bestellung und übermittelt die Daten an Weclapp – der Kundenauftrag entsteht."
+  },
+  {
+   "t": "Lieferantenbestellung + Eingangsbestätigung",
+   "st": "geplant",
+   "k": [
+    "weclapp",
+    "hersteller",
+    "kunden"
+   ],
+   "e": [
+    [
+     "weclapp",
+     "hersteller"
+    ],
+    [
+     "weclapp",
+     "kunden"
+    ]
+   ],
+   "d": "Weclapp erstellt daraus die Bestellung beim Lieferanten und die Auftragseingangsbestätigung für den Kunden. Ein Klick auf „Senden“ – beide gehen direkt aus Weclapp raus."
+  },
+  {
+   "t": "Bestellbestätigung vom Lieferanten",
+   "st": "teils",
+   "k": [
+    "hersteller",
+    "outlook"
+   ],
+   "e": [
+    [
+     "hersteller",
+     "outlook"
+    ]
+   ],
+   "d": "Die Bestätigung des Lieferanten kommt per Mail und wird in den passenden Outlook-Ordner verschoben."
+  },
+  {
+   "t": "Auftragsbestätigung an den Kunden",
+   "st": "geplant",
+   "k": [
+    "outlook",
+    "produktsuche",
+    "weclapp",
+    "kunden"
+   ],
+   "e": [
+    [
+     "outlook",
+     "produktsuche"
+    ],
+    [
+     "produktsuche",
+     "weclapp"
+    ],
+    [
+     "weclapp",
+     "kunden"
+    ]
+   ],
+   "d": "Der EPS-Connector übermittelt die Bestätigung (Termin) an Weclapp. Weclapp erstellt die Auftragsbestätigung zum Versand."
+  },
+  {
+   "t": "Wareneingang buchen",
+   "st": "läuft",
+   "k": [
+    "hersteller",
+    "weclapp"
+   ],
+   "e": [
+    [
+     "hersteller",
+     "weclapp"
+    ]
+   ],
+   "d": "Die Ware ist da: Wareneingang in Weclapp buchen."
+  },
+  {
+   "t": "Lieferschein, Fracht und Rechnung",
+   "st": "geplant",
+   "k": [
+    "weclapp",
+    "spedition",
+    "kunden"
+   ],
+   "e": [
+    [
+     "weclapp",
+     "spedition"
+    ],
+    [
+     "spedition",
+     "weclapp"
+    ],
+    [
+     "weclapp",
+     "kunden"
+    ]
+   ],
+   "d": "Weclapp erstellt Lieferschein und Rechnung. Verpackung/Fracht nach Formel: 1 kg = 1 €, mindestens 8 €. Beim Lieferschein geht eine Frachtanfrage an Dachser bzw. die gespeicherten Speditionen (unsere PLZ → Kunden-PLZ); deren Antwort liefert die Frachtkosten für die Rechnung."
+  },
+  {
+   "t": "Woher die Produktdaten kommen",
+   "st": "teils",
+   "k": [
+    "selectline",
+    "export",
+    "weclapp",
+    "konfigurator"
+   ],
+   "e": [
+    [
+     "selectline",
+     "export"
+    ],
+    [
+     "export",
+     "weclapp"
+    ],
+    [
+     "export",
+     "konfigurator"
+    ]
+   ],
+   "d": "Zum Schluss der Hintergrund: Die Artikeldaten stammen aus SelectLine, werden exportiert, aufbereitet und nach Weclapp importiert; der Konfigurator bekommt daraus seine Gerätedaten."
+  }
+ ]
+}

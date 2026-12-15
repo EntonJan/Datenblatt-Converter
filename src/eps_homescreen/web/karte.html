@@ -68,7 +68,7 @@ svg .kante.start.hell path.linie{opacity:1}
 <div class="wrap">
   <div class="flaeche">
     <div class="kopf">
-      <h1>EPS-Map <small>Programme &amp; Datenflüsse · Stand Dez. 2026</small></h1>
+      <h1>EPS-Map <small id="standText">Programme &amp; Datenflüsse</small></h1>
       <button class="chip an" data-f="alle">Alles</button>
       <button class="chip" data-f="kunde">Kundenweg</button>
       <button class="chip" data-f="daten">Produktdaten</button>
@@ -91,129 +91,25 @@ svg .kante.start.hell path.linie{opacity:1}
   </div>
 </div>
 <script>
-// ------------------------------------------------------------ Daten (hier pflegen)
-const CLUSTER = [
-  {t:"Außen", x:20, y:150, w:220, h:680, f:"#EEF1F6", c:"#8E9AAB"},
-  {t:"Kommunikation & Vertrieb", x:258, y:70, w:452, h:330, f:"#EAF1FB", c:"#5F82B6"},
-  {t:"Web", x:728, y:70, w:452, h:330, f:"#EEEAF8", c:"#7F6AB3"},
-  {t:"Warenwirtschaft & Daten", x:728, y:430, w:452, h:400, f:"#E9F5EF", c:"#3F8D68"},
-  {t:"Eigene Tools", x:258, y:430, w:452, h:400, f:"#FBF1E6", c:"#B7834A"},
-  {t:"Entwicklung", x:1198, y:70, w:244, h:760, f:"#F2F2F4", c:"#7D8592"},
-];
-const KNOTEN = [
-  {id:"kunden", n:"Kunden", r:"Anfragen · Bestellungen", s:"🏭", x:130, y:250, f:["kunde"],
-   d:"Industrie, Forschung und Handel. Kunden fragen per E-Mail, über die Homepage oder den Produktkonfigurator an und erhalten Angebote, Auftragsbestätigungen und Rechnungen."},
-  {id:"hersteller", n:"Lieferanten", r:"Hersteller · Einkauf", s:"🏗️", x:130, y:480, f:["kunde","daten"],
-   d:"Unsere Hersteller und Lieferanten. Sie erhalten unsere Bestellungen, schicken Bestellbestätigung und Ware – und liefern die Datenblätter, oft fremdsprachig."},
-  {id:"spedition", n:"Spedition", r:"Dachser u. a.", s:"🚚", x:130, y:700, f:["kunde"],
-   d:"Gespeicherte Speditionen. Geplant: Beim Erstellen des Lieferscheins geht automatisch eine Frachtanfrage (unsere PLZ → Kunden-PLZ, Gewicht) per E-Mail raus; die Antwort liefert die Frachtkosten für die Rechnung."},
-  {id:"outlook", n:"Outlook", r:"E-Mail · Anfragen", s:"✉️", x:375, y:160, app:"outlook", f:["kunde"],
-   d:"Postfach bei Hetzner (Outlook klassisch + Webmail), in Weclapp eingebunden. Anfragen, Bestellungen und Bestellbestätigungen werden von uns in den passenden Ordner gezogen – das ist der Startpunkt für den EPS-Connector (oder er liest sie aus Weclapp – Test läuft). Ausgehende Belege verschickt Weclapp selbst."},
-  {id:"teams", n:"Teams", r:"Interne Absprachen", s:"💬", x:595, y:160, app:"teams-web", f:[],
-   d:"Für Geschäftscalls zum Planen (und die Berufsschule)."},
-  {id:"smartlead", n:"Smartlead", r:"Kaltakquise · Katalog", s:"📨", x:375, y:310, f:["kunde"],
-   d:"Versendet E-Mail-Sequenzen an Neukunden und den digitalen Katalog an Kunden, die auf Wiedervorlage liegen."},
-  {id:"apollo", n:"Apollo.io", r:"Lead-Datenbank", s:"🎯", x:595, y:310, f:[],
-   d:"Liefert Kontakte potenzieller Neukunden für die Kaltakquise."},
-  {id:"homepage", n:"Homepage", r:"eps-germany.de · Shop", s:"🌐", x:840, y:160, app:"homepage", f:["kunde"],
-   d:"Unsere Website mit Shop (WooCommerce) und Anfrageformular. Wird gerade mit der Agentur CHARISMARCOM neu aufgebaut."},
-  {id:"konfigurator", n:"Produktkonfigurator", r:"Plugin auf der Homepage", s:"🧩", x:1066, y:160, app:"konfigurator", f:["kunde","daten","tools"],
-   d:"Kunden filtern Geräte nach Gerätetyp, Spannung, Strom, Leistung und Optionen, legen Treffer in den Anfragekorb und schicken eine EPS-Anfrage ab."},
-  {id:"agentur", n:"CHARISMARCOM", r:"Agentur Relaunch", s:"🎨", x:953, y:310, f:[],
-   d:"Webagentur für den Relaunch der Homepage. Gemeinsame To-do-Liste, u. a. URL-Liste für Weiterleitungen."},
-  {id:"weclapp", n:"Weclapp", r:"Warenwirtschaft (ERP)", s:"📦", x:953, y:530, app:"weclapp", zentral:true, f:["kunde","daten"],
-   d:"Unser neues ERP in der Cloud, seit Dezember 2026 live: Angebote, Aufträge, Bestellungen an Lieferanten, Auftragsbestätigungen, Wareneingang, Lieferschein und Rechnung (E-Rechnung/ZUGFeRD). Geplant: Verpackung/Fracht automatisch berechnen (1 kg = 1 €, mind. 8 €) und Frachtkosten aus der Speditionsantwort übernehmen."},
-  {id:"selectline", n:"SelectLine", r:"Warenwirtschaft · alt", s:"🗄️", x:840, y:745, app:"selectline", f:["daten"],
-   d:"Bisherige Warenwirtschaft. Ihre Stammdaten (Artikel, Datenblattfelder, Optionen) werden exportiert und nach Weclapp übernommen."},
-  {id:"export", n:"Stammdaten-Export", r:"CSV · Import-Paket", s:"📑", x:1066, y:745, app:"import", f:["daten"],
-   d:"Aufbereitete Exportdateien aus SelectLine: Geräte, Optionsartikel, Serien und Optionen je Gerät als Import-Paket für Weclapp – und Quelle der Gerätedaten des Konfigurators."},
-  {id:"produktsuche", n:"EPS-Connector", r:"Desktop-App · Vertrieb", s:"🔎", x:375, y:530, app:"produktsuche", f:["kunde","tools"],
-   d:"Unser internes Werkzeug (bisher „Produktsuche“): findet zu einer Anfrage passende EPS-Geräte und liest EPS-Anfragen aus Outlook. Geplant: erkennt Anfrage, Bestellung und Bestellbestätigung im jeweiligen Outlook-Ordner und legt Angebot, Auftrag und Auftragsbestätigung direkt in Weclapp an."},
-  {id:"converter", n:"Datenblatt-Converter", r:"PDF → EPS-Datenblatt", s:"📄", x:375, y:690, app:"converter", f:["daten","tools"],
-   d:"Wandelt Hersteller-Datenblätter (PDF, auch fremdsprachig) in EPS-Datenblätter im eigenen Design um."},
-  {id:"homescreen", n:"EPS-Homescreen", r:"Startzentrale", s:"🏠", x:595, y:775, f:["tools"],
-   d:"Diese App: startet alle Programme, öffnet Ordner und Webseiten als Reiter und hat Claude an der Seite."},
-  {id:"github", n:"GitHub", r:"Code · Updates", s:"🐙", x:1320, y:330, app:"github", f:["tools"],
-   d:"Hier liegt der Programmcode. Neue Versionen werden automatisch gebaut und als Update an EPS-Connector, Converter und Homescreen verteilt."},
-  {id:"claude", n:"Claude", r:"KI-Assistenz", s:"✳️", x:1320, y:530, app:"claude-projekt", f:["tools"],
-   d:"KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen."},
-  {id:"docker", n:"Docker", r:"Testumgebung", s:"🐳", x:1320, y:170, app:"docker", f:["tools"],
-   d:"Lokale Testumgebung: WordPress mit dem Konfigurator-Plugin, bevor etwas auf die Homepage kommt."},
-];
-// a → b · t = Beschriftung · k = läuft | geplant | migration | start · f = Filter
-const KANTEN = [
-  {a:"kunden", b:"homepage", t:"Shop · Konfigurator", f:["kunde"], bog:-60},
-  {a:"homepage", b:"konfigurator", t:"eingebunden", f:["kunde"]},
-  {a:"homepage", b:"outlook", t:"Anfrage im EPS-Format", f:["kunde"], bog:30},
-  {a:"konfigurator", b:"outlook", t:"EPS-Anfrage (Text + JSON)", f:["kunde"], bog:-70},
-  {a:"kunden", b:"outlook", t:"Anfrage · Bestellung", f:["kunde"]},
-  {a:"outlook", b:"produktsuche", t:"erkennt Mails im Ordner", k:"geplant", f:["kunde"]},
-  {a:"produktsuche", b:"weclapp", t:"Artikel & Preise (API)", f:["tools"], bog:-30},
-  {a:"produktsuche", b:"weclapp", t:"legt Angebot · Auftrag · AB an", k:"geplant", f:["kunde"], bog:35},
-  {a:"weclapp", b:"kunden", t:"Angebot · AB · Lieferschein · Rechnung", k:"geplant", f:["kunde"], bog:-110},
-  {a:"weclapp", b:"hersteller", t:"Bestellung", k:"geplant", f:["kunde"], bog:-40},
-  {a:"hersteller", b:"outlook", t:"Bestellbestätigung", f:["kunde"]},
-  {a:"hersteller", b:"weclapp", t:"Ware → Wareneingang", f:["kunde"], bog:150},
-  {a:"weclapp", b:"spedition", t:"Frachtanfrage (PLZ, Gewicht)", k:"geplant", f:["kunde"], bog:-60},
-  {a:"spedition", b:"weclapp", t:"Frachtpreis → Rechnung", k:"geplant", f:["kunde"], bog:-60},
-  {a:"hersteller", b:"converter", t:"Datenblätter (PDF)", f:["daten"]},
-  {a:"converter", b:"homepage", t:"EPS-Datenblätter", f:["daten"], bog:-90},
-  {a:"converter", b:"weclapp", t:"Datenblätter je Artikel", k:"geplant", f:["daten"], bog:40},
-  {a:"selectline", b:"export", t:"Export", k:"migration", f:["daten"]},
-  {a:"export", b:"weclapp", t:"Import-Paket", k:"migration", f:["daten"]},
-  {a:"export", b:"konfigurator", t:"Gerätedaten (geraete.json)", k:"migration", f:["daten"], bog:-70},
-  {a:"weclapp", b:"konfigurator", t:"Gerätedaten direkt", k:"geplant", f:["daten"], bog:-40},
-  {a:"apollo", b:"smartlead", t:"Leads"},
-  {a:"smartlead", b:"kunden", t:"Kaltakquise · Katalog"},
-  {a:"teams", b:"kunden", t:"Geschäftscalls"},
-  {a:"agentur", b:"homepage", t:"Relaunch"},
-  {a:"docker", b:"konfigurator", t:"Test vor Live-Gang", f:["tools"]},
-  {a:"github", b:"produktsuche", t:"Updates · Checkliste", f:["tools"], bog:60},
-  {a:"github", b:"homescreen", t:"Updates", f:["tools"], bog:90},
-  {a:"github", b:"converter", t:"Updates", f:["tools"], bog:60},
-  {a:"claude", b:"github", t:"entwickelt Code", f:["tools"]},
-  {a:"claude", b:"export", t:"bereitet Daten auf", f:["daten","tools"], bog:-40},
-  ...["outlook","teams","weclapp","homepage","selectline","produktsuche","converter","claude"].map(z => ({a:"homescreen", b:z, t:"startet", k:"start"})),
-];
-// st: "läuft" | "geplant" | "teils"
-const TOUR = [
-  {t:"Anfrage über die Homepage", st:"teils", k:["kunden","homepage","konfigurator","outlook"], e:[["kunden","homepage"],["homepage","konfigurator"],["homepage","outlook"],["konfigurator","outlook"]],
-   d:"Der Kunde fragt über das Shopmodul bzw. den Konfigurator an. Die Anfrage kommt in einem festen Format (EPS-Anfrage: Textblock + JSON) im Postfach an."},
-  {t:"In den Anfrage-Ordner ziehen", st:"läuft", k:["outlook","kunden"], e:[["kunden","outlook"]],
-   d:"Wir ziehen die Mail in Outlook in den passenden Ordner. Der Ordner sagt dem Tool, um welche Art Vorgang es sich handelt."},
-  {t:"Angebot in Weclapp anlegen", st:"geplant", k:["outlook","produktsuche","weclapp"], e:[["outlook","produktsuche"],["produktsuche","weclapp"]],
-   d:"Der EPS-Connector erkennt die Anfrage, findet die passenden Geräte und legt in Weclapp das Angebot an – als „Angebot für Kunden“ oder „Angebot für Interessenten“."},
-  {t:"Angebot an den Kunden", st:"geplant", k:["weclapp","kunden"], e:[["weclapp","kunden"]],
-   d:"Das fertige Angebot geht direkt aus Weclapp per E-Mail an den Kunden – mit eurer Absenderadresse."},
-  {t:"Bestellung kommt", st:"läuft", k:["kunden","outlook"], e:[["kunden","outlook"]],
-   d:"Bestellt der Kunde, gleiches Vorgehen: Mail in den passenden Ordner (Bestellungen) verschieben."},
-  {t:"Auftrag in Weclapp", st:"geplant", k:["outlook","produktsuche","weclapp"], e:[["outlook","produktsuche"],["produktsuche","weclapp"]],
-   d:"Der EPS-Connector erkennt die Bestellung und übermittelt die Daten an Weclapp – der Kundenauftrag entsteht."},
-  {t:"Lieferantenbestellung + Eingangsbestätigung", st:"geplant", k:["weclapp","hersteller","kunden"], e:[["weclapp","hersteller"],["weclapp","kunden"]],
-   d:"Weclapp erstellt daraus die Bestellung beim Lieferanten und die Auftragseingangsbestätigung für den Kunden. Ein Klick auf „Senden“ – beide gehen direkt aus Weclapp raus."},
-  {t:"Bestellbestätigung vom Lieferanten", st:"teils", k:["hersteller","outlook"], e:[["hersteller","outlook"]],
-   d:"Die Bestätigung des Lieferanten kommt per Mail und wird in den passenden Outlook-Ordner verschoben."},
-  {t:"Auftragsbestätigung an den Kunden", st:"geplant", k:["outlook","produktsuche","weclapp","kunden"], e:[["outlook","produktsuche"],["produktsuche","weclapp"],["weclapp","kunden"]],
-   d:"Der EPS-Connector übermittelt die Bestätigung (Termin) an Weclapp. Weclapp erstellt die Auftragsbestätigung zum Versand."},
-  {t:"Wareneingang buchen", st:"läuft", k:["hersteller","weclapp"], e:[["hersteller","weclapp"]],
-   d:"Die Ware ist da: Wareneingang in Weclapp buchen."},
-  {t:"Lieferschein, Fracht und Rechnung", st:"geplant", k:["weclapp","spedition","kunden"], e:[["weclapp","spedition"],["spedition","weclapp"],["weclapp","kunden"]],
-   d:"Weclapp erstellt Lieferschein und Rechnung. Verpackung/Fracht nach Formel: 1 kg = 1 €, mindestens 8 €. Beim Lieferschein geht eine Frachtanfrage an Dachser bzw. die gespeicherten Speditionen (unsere PLZ → Kunden-PLZ); deren Antwort liefert die Frachtkosten für die Rechnung."},
-  {t:"Woher die Produktdaten kommen", st:"teils", k:["selectline","export","weclapp","konfigurator"], e:[["selectline","export"],["export","weclapp"],["export","konfigurator"]],
-   d:"Zum Schluss der Hintergrund: Die Artikeldaten stammen aus SelectLine, werden exportiert, aufbereitet und nach Weclapp importiert; der Konfigurator bekommt daraus seine Gerätedaten."},
-];
+// ------------------------------------------------------------ Daten: eps-map.json (wird gepflegt, Homescreen lädt die aktuelle Fassung)
+let ruf = () => Promise.resolve();
+if (window.qt && window.QWebChannel) {
+  const bereit = new Promise(ok => new QWebChannel(qt.webChannelTransport, ch => ok(ch.objects.eps)));
+  ruf = (n, ...a) => bereit.then(b => new Promise(ok => b[n](...a, ok)));
+}
+(async () => {
+let daten = null;
+try { daten = JSON.parse(await ruf("kartenDaten")); } catch (e) {}
+if (!daten || !daten.knoten) daten = await (await fetch("eps-map.json")).json();
+const CLUSTER = daten.cluster, KNOTEN = daten.knoten, KANTEN = daten.kanten, TOUR = daten.tour;
+const STAND = (daten.stand || "").split("-").reverse().join(".") + (daten.quelle ? ` · ${daten.quelle}` : "");
+document.getElementById("standText").textContent = "Programme & Datenflüsse · Stand " + STAND;
 
 // ------------------------------------------------------------ Darstellung
 const NS = "http://www.w3.org/2000/svg", W = 206, H = 62;
 const svg = document.getElementById("karte"), welt = document.getElementById("welt");
 const K = Object.fromEntries(KNOTEN.map(k => [k.id, k]));
 const el = (tag, at = {}, eltern = welt) => { const e = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(at)) e.setAttribute(a, v); eltern.appendChild(e); return e; };
-let ruf = () => Promise.resolve();
-if (window.qt && window.QWebChannel) {
-  const bereit = new Promise(ok => new QWebChannel(qt.webChannelTransport, ch => ok(ch.objects.eps)));
-  ruf = (n, ...a) => bereit.then(b => new Promise(ok => b[n](...a, ok)));
-}
-
 CLUSTER.forEach(c => {
   const g = el("g", {class: "cluster"});
   el("rect", {x: c.x, y: c.y, width: c.w, height: c.h, fill: c.f, rx: 26}, g);
@@ -342,4 +238,17 @@ document.getElementById("zMinus").onclick = () => zoom(1.18);
 document.getElementById("zReset").onclick = () => { vb = [0, 0, 1450, 860]; setVb(); };
 
 standardInfo();
+
+// Live halten: alle 5 Minuten (und beim Zurückkehren in den Reiter) nach neuer Fassung schauen
+const fassung = JSON.stringify([daten.stand, daten.knoten, daten.kanten, daten.tour]);
+async function pruefen() {
+  if (tourAn) return;
+  try {
+    const n = JSON.parse(await ruf("kartenDaten"));
+    if (n && n.knoten && JSON.stringify([n.stand, n.knoten, n.kanten, n.tour]) !== fassung) location.reload();
+  } catch (e) {}
+}
+setInterval(pruefen, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pruefen(); });
+})();
 </script></body></html>
