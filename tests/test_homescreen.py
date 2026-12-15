@@ -58,8 +58,11 @@ import pytest
 from eps_homescreen import aktualisierung as U
 
 
-def _rel(tag, name="EPS-Homescreen.zip", **kw):
-    return {"tag_name": tag, "assets": [{"name": name, "browser_download_url": f"https://x/{tag}/{name}"}], **kw}
+def _rel(tag, name="EPS-Homescreen.zip", basis=None, digest=None, **kw):
+    a = {"name": name, "browser_download_url": f"{basis or U.DOWNLOAD_PREFIX}{tag}/{name}"}
+    if digest:
+        a["digest"] = digest
+    return {"tag_name": tag, "assets": [a], **kw}
 
 
 def test_neueste_version_waehlen():
@@ -91,7 +94,7 @@ def test_entpacken_und_zip_slip(tmp_path):
 
 def test_vorbereiten_legt_eigenen_versionsordner_an(tmp_path, monkeypatch):
     laufend = _app(tmp_path / U.NEU / "EPS-Homescreen", "0.3.0")          # wie auf dem PC: läuft aus „…-neu“
-    def laden(url, ziel, fortschritt=None):
+    def laden(url, ziel, fortschritt=None, sha256=""):
         with zipfile.ZipFile(ziel, "w") as f:
             f.writestr("EPS-Homescreen/EPS-Homescreen.exe", "0.3.1")
             f.writestr("EPS-Homescreen/_internal/x.txt", "0.3.1")

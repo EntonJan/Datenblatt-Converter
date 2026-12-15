@@ -17,6 +17,19 @@ def _gueltig(d) -> bool:
     return isinstance(d, dict) and all(isinstance(d.get(k), list) and d[k] for k in ("knoten", "kanten", "cluster"))
 
 
+def laden_lokal(cache: Path | None = None, mitgeliefert: Path = MITGELIEFERT) -> dict:
+    """Ohne Netz: Zwischenspeicher, sonst mitgelieferte Datei – sofort, blockiert die Oberfläche nicht."""
+    cache = cache or (K.DATEN / "eps-map.json")
+    for pfad, quelle in ((cache, "zwischengespeichert"), (mitgeliefert, "mitgeliefert")):
+        try:
+            d = json.loads(Path(pfad).read_text(encoding="utf-8"))
+            if _gueltig(d):
+                return {**d, "quelle": quelle}
+        except (OSError, ValueError):
+            continue
+    return {}
+
+
 def laden(url: str = URL, cache: Path | None = None, mitgeliefert: Path = MITGELIEFERT, timeout: float = 4) -> dict:
     cache = cache or (K.DATEN / "eps-map.json")
     try:

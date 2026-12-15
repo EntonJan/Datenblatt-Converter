@@ -3,6 +3,7 @@
 <title>EPS-Map</title>
 <link rel="stylesheet" href="stil.css">
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="hilfen.js"></script>
 <style>
 html,body{height:100%;overflow:hidden}
 .wrap{display:grid;grid-template-columns:1fr 340px;gap:16px;height:100%;padding:16px}
@@ -92,15 +93,20 @@ svg .kante.start.hell path.linie{opacity:1}
 </div>
 <script>
 // ------------------------------------------------------------ Daten: eps-map.json (wird gepflegt, Homescreen lädt die aktuelle Fassung)
-let ruf = () => Promise.resolve();
+const esc = (window.H && H.esc) || (x => String(x ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]));
+let ruf = () => Promise.resolve(), bereitK = null;
 if (window.qt && window.QWebChannel) {
-  const bereit = new Promise(ok => new QWebChannel(qt.webChannelTransport, ch => ok(ch.objects.eps)));
-  ruf = (n, ...a) => bereit.then(b => new Promise(ok => b[n](...a, ok)));
+  bereitK = new Promise(ok => new QWebChannel(qt.webChannelTransport, ch => ok(ch.objects.eps)));
+  ruf = (n, ...a) => bereitK.then(b => new Promise(ok => b[n](...a, ok)));
 }
 (async () => {
 let daten = null;
 try { daten = JSON.parse(await ruf("kartenDaten")); } catch (e) {}
-if (!daten || !daten.knoten) daten = await (await fetch("eps-map.json")).json();
+if (!daten || !daten.knoten) { try { daten = await (await fetch("eps-map.json")).json(); } catch (e) { daten = null; } }
+if (!daten || !Array.isArray(daten.knoten) || !daten.knoten.length) {
+  document.getElementById("info").innerHTML = '<div class="zustand fehler">Die Kartendaten konnten nicht geladen werden. Bitte später erneut öffnen.</div>';
+  return;
+}
 const CLUSTER = daten.cluster, KNOTEN = daten.knoten, KANTEN = daten.kanten, TOUR = daten.tour;
 const STAND = (daten.stand || "").split("-").reverse().join(".") + (daten.quelle ? ` · ${daten.quelle}` : "");
 document.getElementById("standText").textContent = "Programme & Datenflüsse · Stand " + STAND;
@@ -163,11 +169,11 @@ function waehlen(id) {
   const k = K[id], ks = KANTEN.filter(e => e.a === id || e.b === id);
   hell([id, ...ks.map(e => e.a === id ? e.b : e.a)], ks);
   const zeile = e => { const raus = e.a === id, o = K[raus ? e.b : e.a];
-    return `<li data-id="${o.id}"><span class="pf">${raus ? "→" : "←"}</span><span><b>${o.n}</b> · ${e.t}${e.k === "geplant" ? '<span class="gp">geplant</span>' : ""}</span></li>`; };
-  info.innerHTML = `<div style="font-size:30px">${k.s}</div><h3>${k.n}</h3><div class="rolle">${k.r}</div><p>${k.d}</p>
+    return `<li data-id="${esc(o.id)}" tabindex="0" role="button"><span class="pf">${raus ? "→" : "←"}</span><span><b>${esc(o.n)}</b> · ${esc(e.t)}${e.k === "geplant" ? '<span class="gp">geplant</span>' : ""}</span></li>`; };
+  info.innerHTML = `<div style="font-size:30px" aria-hidden="true">${esc(k.s)}</div><h3>${esc(k.n)}</h3><div class="rolle">${esc(k.r)}</div><p>${esc(k.d)}</p>
     ${ks.length ? `<ul>${ks.filter(e => e.k !== "start").map(zeile).join("")}</ul>` : ""}
-    ${k.app ? `<button class="oeffnen" id="auf">${k.n} öffnen</button>` : ""}`;
-  info.querySelectorAll("li").forEach(li => li.onclick = () => waehlen(li.dataset.id));
+    ${k.app ? `<button class="oeffnen" id="auf" type="button">${esc(k.n)} öffnen</button>` : ""}`;
+  info.querySelectorAll("li").forEach(li => { li.onclick = () => waehlen(li.dataset.id); li.onkeydown = ev => { if (ev.key === "Enter") waehlen(li.dataset.id); }; });
   const auf = document.getElementById("auf"); if (auf) auf.onclick = () => ruf("oeffneApp", k.app);
 }
 function filtern(f) {
@@ -180,7 +186,7 @@ function filtern(f) {
   const T = {kunde: ["Kundenweg", "Von der Anfrage bis zur Rechnung: Mails landen im passenden Outlook-Ordner, der EPS-Connector erkennt sie und legt die Vorgänge in Weclapp an, Belege verschickt Weclapp direkt. Der Rundgang zeigt die 11 Schritte einzeln."],
     daten: ["Produktdaten", "Woher Artikel, Gerätedaten und Datenblätter kommen – und wohin sie fließen. Orange: der Umzug von SelectLine nach Weclapp."],
     tools: ["Eigene Tools", "Selbst entwickelte Programme, wie sie gebaut, getestet und per Update verteilt werden."]}[f];
-  info.innerHTML = `<div class="rolle">Bereich</div><h3>${T[0]}</h3><p>${T[1]}</p>`;
+  info.innerHTML = `<div class="rolle">Bereich</div><h3>${esc(T[0])}</h3><p>${esc(T[1])}</p>`;
 }
 document.querySelectorAll(".chip[data-f]").forEach(c => c.onclick = () => filtern(c.dataset.f));
 document.getElementById("texte").onclick = e => { e.target.classList.toggle("an"); svg.classList.toggle("zeig-text"); };
@@ -192,8 +198,8 @@ function zeigeSchritt() {
   const ks = KANTEN.filter(e => s.e.some(([a, b]) => e.a === a && e.b === b));
   hell(s.k, ks);
   const ST = {"läuft": ["läuft heute", "#3F8D68", "#E6F4EC"], "geplant": ["geplant", "#B07A2A", "#FBF1E1"], "teils": ["teilweise umgesetzt", "#4A6FA5", "#E8EFF8"]}[s.st] || ["", "", ""];
-  tourBox.innerHTML = `<div class="schritt">Ablauf · Schritt ${schritt + 1} von ${TOUR.length}</div><h3>${s.t}</h3>
-    <div style="margin:2px 0 10px"><span style="font-size:11.5px;font-weight:600;color:${ST[1]};background:${ST[2]};border-radius:7px;padding:2px 8px">${ST[0]}</span></div><p>${s.d}</p>
+  tourBox.innerHTML = `<div class="schritt">Ablauf · Schritt ${schritt + 1} von ${TOUR.length}</div><h3>${esc(s.t)}</h3>
+    <div style="margin:2px 0 10px"><span style="font-size:11.5px;font-weight:600;color:${ST[1]};background:${ST[2]};border-radius:7px;padding:2px 8px">${esc(ST[0])}</span></div><p>${esc(s.d)}</p>
     <div class="knoepfe"><button id="zur" ${schritt ? "" : "disabled"}>← Zurück</button><button class="vor" id="vor">${schritt < TOUR.length - 1 ? "Weiter →" : "Fertig"}</button><button id="ende">Beenden</button></div>`;
   document.getElementById("zur").onclick = () => { schritt--; zeigeSchritt(); };
   document.getElementById("vor").onclick = () => { if (schritt < TOUR.length - 1) { schritt++; zeigeSchritt(); } else stopTour(true); };
@@ -249,6 +255,7 @@ async function pruefen() {
   } catch (e) {}
 }
 setInterval(pruefen, 5 * 60 * 1000);
+if (bereitK) bereitK.then(b => b.kartenGeaendert.connect(() => pruefen()));   // neue Fassung von GitHub geladen
 document.addEventListener("visibilitychange", () => { if (!document.hidden) pruefen(); });
 })();
 </script></body></html>

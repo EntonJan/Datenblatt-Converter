@@ -8,6 +8,8 @@ on:
       - "src/homescreen_main.py"
       - "packaging/eps-homescreen.spec"
       - "tests/test_homescreen.py"
+      - "tests/test_homescreen_sicherheit.py"
+      - "tests/homescreen_hilfen.test.js"
       - ".github/workflows/homescreen.yml"
   workflow_dispatch:
 
@@ -25,11 +27,13 @@ jobs:
       - name: Abhängigkeiten
         run: |
           python -m pip install --upgrade pip
-          pip install PySide6==6.8.1 pyinstaller==6.22.3 pytest
+          pip install PySide6==6.12.1 pyinstaller==6.22.3 pytest
       - name: Tests
-        run: python -m pytest -q tests/test_homescreen.py
+        run: python -m pytest -q tests/test_homescreen.py tests/test_homescreen_sicherheit.py
         env:
           PYTHONPATH: src
+      - name: Tests Oberfläche (JavaScript)
+        run: node --test tests/homescreen_hilfen.test.js
       - name: App bauen
         run: pyinstaller --noconfirm --clean packaging/eps-homescreen.spec
       - name: Selbsttest der fertigen App

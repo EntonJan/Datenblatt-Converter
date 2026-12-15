@@ -27,6 +27,7 @@ from . import __version__
 API = "https://api.github.com/repos/EntonJan/Datenblatt-Converter/releases?per_page=30"
 PREFIX = "homescreen-v"
 ASSET = "EPS-Homescreen.zip"
+DOWNLOAD_PREFIX = "https://github.com/EntonJan/Datenblatt-Converter/releases/download/"
 EXE = "EPS-Homescreen.exe"
 NEU = "EPS-Homescreen-neu"
 
@@ -57,9 +58,14 @@ def neueste(releases: list | None = None, timeout: float = 8.0) -> dict | None:
         tag = rel.get("tag_name", "")
         if not tag.startswith(PREFIX) or rel.get("draft") or rel.get("prerelease"):
             continue
-        url = next((a.get("browser_download_url") for a in rel.get("assets", []) if a.get("name") == ASSET), None)
-        if url and (beste is None or tupel(tag[len(PREFIX):]) > tupel(beste["version"])):
-            beste = {"version": tag[len(PREFIX):], "url": url, "seite": rel.get("html_url", "")}
+        asset = next((a for a in rel.get("assets", []) if a.get("name") == ASSET), None)
+        url = (asset or {}).get("browser_download_url", "")
+        if not url.startswith(DOWNLOAD_PREFIX):                  # nur Downloads aus dem eigenen Repository
+            continue
+        if beste is None or tupel(tag[len(PREFIX):]) > tupel(beste["version"]):
+            digest = str((asset or {}).get("digest") or "")
+            beste = {"version": tag[len(PREFIX):], "url": url, "seite": rel.get("html_url", ""),
+                     "sha256": digest.split(":", 1)[1].lower() if digest.lower().startswith("sha256:") else ""}
     return beste
 
 
@@ -67,7 +73,7 @@ def ist_neuer(info: dict | None) -> bool:
     return bool(info) and tupel(info["version"]) > tupel(__version__)
 
 
-def herunterladen(url: str, ziel: Path, fortschritt=None) -> Path:
+def herunterladen(url: str, ziel: Path, fortschritt=None, sha256: str = "") -> Path:
     teil = ziel.with_suffix(".part")
     req = urllib.request.Request(url, headers={"User-Agent": "EPS-Homescreen"})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -82,9 +88,21 @@ def herunterladen(url: str, ziel: Path, fortschritt=None) -> Path:
     if gesamt and teil.stat().st_size != gesamt:
         teil.unlink(missing_ok=True)
         raise IOError("Download unvollständig")
+    if sha256 and _sha256(teil) != sha256.lower():               # Prüfsumme aus dem GitHub-Release
+        teil.unlink(missing_ok=True)
+        raise IOError("Prüfsumme des Updates stimmt nicht – Update verworfen")
     ziel.unlink(missing_ok=True)
     teil.rename(ziel)
     return ziel
+
+
+def _sha256(datei: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with Path(datei).open("rb") as fh:
+        while block := fh.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
 
 
 ENTPACKEN = "EPS-Homescreen-entpacken"
@@ -121,7 +139,7 @@ def versionsordner(basis: Path, version: str) -> Path:
 def vorbereiten(info: dict, fortschritt=None, ordner: Path | None = None) -> Path:
     """Laden + in einen eigenen Versionsordner entpacken. Gibt die neue EXE zurück; die laufende App bleibt unangetastet."""
     basis = wurzel(ordner or app_ordner())
-    zip_datei = herunterladen(info["url"], basis / "EPS-Homescreen-Update.zip", fortschritt)
+    zip_datei = herunterladen(info["url"], basis / "EPS-Homescreen-Update.zip", fortschritt, info.get("sha256", ""))
     try:
         quelle = entpacken(zip_datei, basis)
         ziel = versionsordner(basis, info["version"])

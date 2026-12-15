@@ -258,7 +258,7 @@
    "f": [
     "tools"
    ],
-   "d": "Diese App: startet alle Programme, öffnet Ordner und Webseiten als Reiter, hat Claude an der Seite, die EPS-Map und die Gerätesuche des EPS-Connectors. Aktualisiert sich selbst über GitHub."
+   "d": "Diese App: Startseite als Arbeitsbereich (Schnellzugriff, zuletzt geöffnet, Gerätesuche, Arbeitsordner), Suche über alles mit Strg+K, startet alle Programme, öffnet Ordner und Webseiten als Reiter, hat Claude an der Seite und die EPS-Map. Aktualisiert sich selbst über GitHub (mit Prüfsumme)."
   },
   {
    "id": "github",

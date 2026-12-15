@@ -18,8 +18,9 @@ DATEN = Path(os.environ.get("APPDATA") or (HEIM / ".config")) / "EPS-Homescreen"
 NAME = "EPS-Homescreen"
 
 
-def fav(domain: str) -> str:
-    return f"https://www.google.com/s2/favicons?sz=64&domain={domain}"
+def ico(name: str) -> str:
+    """Mitgeliefertes Symbol (web/ico/<name>.svg) – keine Abrufe bei Google o. Ä. (Datenschutz, offline)."""
+    return f"ico/{name}.svg"
 
 
 # art: start | seite | ordner | datei | web | pc
@@ -33,31 +34,31 @@ APPS: list[dict] = [
      "ziel": str(DESKTOP / "Berichtsheft"), "mono": "📒", "farbe": "#9DB7DA"},
     {"id": "desktop", "gruppe": "Homescreen", "titel": "Desktop", "art": "ordner", "ziel": str(DESKTOP),
      "mono": "🗂️", "farbe": "#A9D3C4"},
-    {"id": "import", "gruppe": "Homescreen", "titel": "Import-Übersicht", "art": "datei", "ico": "eps",
+    {"id": "import", "gruppe": "Homescreen", "titel": "Import-Übersicht", "kurz": "Import", "art": "datei", "ico": "eps",
      "ziel": str(ARBEIT / "EPS-Produktsuche" / "Weclapp-Vorbereitung" / "EPS_Weclapp-Import_Uebersicht.html")},
     {"id": "konfigurator", "gruppe": "Homescreen", "titel": "Konfigurator", "art": "datei", "ico": "eps",
      "ziel": str(ARBEIT / "Produktkonfigurator" / "dist" / "EPS-Produktkonfigurator_offline.html")},
-    {"id": "assistent", "gruppe": "Homescreen", "titel": "Berichtsheft-Assistent", "art": "datei", "mono": "✍️",
+    {"id": "assistent", "gruppe": "Homescreen", "titel": "Berichtsheft-Assistent", "kurz": "Assistent", "art": "datei", "mono": "✍️",
      "farbe": "#E7C9A9", "ziel": str(DESKTOP / "Berichtsheft" / "Berichtsheft-Assistent.html")},
-    {"id": "claude-sitzungen", "gruppe": "Claude", "titel": "Sitzungen", "art": "web", "ico": fav("claude.ai"),
+    {"id": "claude-sitzungen", "gruppe": "Claude", "titel": "Sitzungen", "art": "web", "ico": ico("claude"),
      "ziel": "https://claude.ai/code"},
-    {"id": "claude-chats", "gruppe": "Claude", "titel": "Chats", "art": "web", "ico": fav("claude.ai"),
+    {"id": "claude-chats", "gruppe": "Claude", "titel": "Chats", "art": "web", "ico": ico("claude"),
      "ziel": "https://claude.ai/recents"},
-    {"id": "claude-projekt", "gruppe": "Claude", "titel": "Projekt", "art": "web", "ico": fav("claude.ai"),
+    {"id": "claude-projekt", "gruppe": "Claude", "titel": "Projekt", "art": "web", "ico": ico("claude"),
      "ziel": "https://claude.ai/project/01a0a3c9-6888-7605-9c05-b314689cbcf8"},
     {"id": "webmail", "gruppe": "Web", "titel": "Webmail", "art": "web", "mono": "✉️", "farbe": "#C9D8EE",
      "ziel": "https://webmail.your-server.de"},
-    {"id": "teams-web", "gruppe": "Web", "titel": "Teams", "art": "web", "ico": fav("teams.microsoft.com"),
+    {"id": "teams-web", "gruppe": "Web", "titel": "Teams", "art": "web", "ico": ico("teams"),
      "ziel": "https://teams.microsoft.com"},
-    {"id": "weclapp", "gruppe": "Web", "titel": "Weclapp", "art": "web", "ico": fav("weclapp.com"),
+    {"id": "weclapp", "gruppe": "Web", "titel": "Weclapp", "art": "web", "ico": ico("weclapp"),
      "ziel": "https://nokbtjnwznizheh.weclapp.com"},
     {"id": "homepage", "gruppe": "Web", "titel": "Homepage", "art": "web", "ico": "eps", "ziel": "https://www.eps-germany.de"},
-    {"id": "github", "gruppe": "Web", "titel": "GitHub", "art": "web", "ico": fav("github.com"),
+    {"id": "github", "gruppe": "Web", "titel": "GitHub", "art": "web", "ico": ico("github"),
      "ziel": "https://github.com/EntonJan"},
-    {"id": "outlook", "gruppe": "Programme", "titel": "Outlook klassisch", "art": "pc", "ico": fav("outlook.office.com"),
+    {"id": "outlook", "gruppe": "Programme", "titel": "Outlook klassisch", "art": "pc", "ico": ico("outlook"),
      "ziel": "outlook.exe"},
-    {"id": "teams", "gruppe": "Programme", "titel": "Teams App", "art": "pc", "ico": fav("teams.microsoft.com"), "ziel": "msteams:"},
-    {"id": "selectline", "gruppe": "Programme", "titel": "SelectLine", "art": "pc", "ico": fav("selectline.de"),
+    {"id": "teams", "gruppe": "Programme", "titel": "Teams App", "art": "pc", "ico": ico("teams"), "ziel": "msteams:"},
+    {"id": "selectline", "gruppe": "Programme", "titel": "SelectLine", "art": "pc", "ico": ico("selectline"),
      "ziel": r"C:\Program Files (x86)\SelectLineSQL\WawiSQL.exe"},
     {"id": "produktsuche", "gruppe": "Programme", "titel": "EPS-Connector", "art": "pc", "ico": "eps",
      "ziel": str(ARBEIT / "EPS-Produktsuche" / "EPS-Produktsuche-v1.6.2.exe"), "muster": "EPS-Produktsuche-v*.exe"},
@@ -66,8 +67,8 @@ APPS: list[dict] = [
     {"id": "converter", "gruppe": "Programme", "titel": "Datenblatt-Converter", "art": "pc", "ico": "eps",
      "ziel": str(ARBEIT / "Datenblatt-Converter" / "Datenblatt-Converter-v0.12.1.exe"),
      "muster": "Datenblatt-Converter-v*.exe"},
-    {"id": "chrome", "gruppe": "Programme", "titel": "Chrome", "art": "pc", "ico": fav("google.com/chrome"), "ziel": "chrome.exe"},
-    {"id": "docker", "gruppe": "Programme", "titel": "Docker", "art": "pc", "ico": fav("docker.com"),
+    {"id": "chrome", "gruppe": "Programme", "titel": "Chrome", "art": "pc", "ico": ico("chrome"), "ziel": "chrome.exe"},
+    {"id": "docker", "gruppe": "Programme", "titel": "Docker", "art": "pc", "ico": ico("docker"),
      "ziel": r"C:\Program Files\Docker\Docker\Docker Desktop.exe"},
 ]
 
@@ -97,12 +98,18 @@ class Einstellungen:
     claude_breite: int = 440
     auto_update: bool = True
     zuletzt: list = field(default_factory=list)          # zuletzt gestartete Programme (IDs, neueste zuerst)
+    genutzt: list = field(default_factory=list)          # alle zuletzt genutzten Apps (IDs) für den Schnellzugriff
+    dateien: list = field(default_factory=list)          # zuletzt geöffnete Dateien/Ordner (nur Pfade unter dem Desktop)
 
     @classmethod
     def laden(cls, ordner: Path = DATEN) -> "Einstellungen":
         try:
             d = json.loads((Path(ordner) / "einstellungen.json").read_text(encoding="utf-8"))
-            return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+            e = cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+            for k in ("zuletzt", "genutzt", "dateien"):                 # kaputte Werte nicht übernehmen
+                if not isinstance(getattr(e, k), list) or not all(isinstance(x, str) for x in getattr(e, k)):
+                    setattr(e, k, [])
+            return e
         except (OSError, ValueError, TypeError):
             return cls()
 
@@ -118,6 +125,87 @@ class Einstellungen:
 
 def merken(zuletzt: list, app_id: str, laenge: int = 10) -> list:
     return ([app_id] + [z for z in zuletzt if z != app_id])[:laenge]
+
+
+def vertraute_html(pfad: str | Path) -> bool:
+    """HTML-Dateien, die im Homescreen (mit Zugriff auf Bilder/Skripte daneben) laufen dürfen: eigene Arbeitsdateien
+    unter „Arbeiten-ausserhalb-der-Berichtshefte“ und die festen Ziele der App-Liste. Andere HTML-Dateien (z. B. aus
+    E-Mails gespeichert) öffnen im normalen Browser."""
+    p = erlaubt(pfad)
+    if p is None or p.suffix.lower() not in (".html", ".htm"):
+        return False
+    if erlaubt(p, [ARBEIT]) is not None:
+        return True
+    ziele = {str(erlaubt(a["ziel"]) or "").lower() for a in APPS if a.get("art") == "datei"}
+    return str(p).lower() in ziele
+
+
+def merken_datei(dateien: list, pfad: str | Path, laenge: int = 12) -> list:
+    """Zuletzt geöffnete Datei/Ordner vorne anfügen – nur Pfade unter dem Desktop (keine fremden Laufwerke)."""
+    p = erlaubt(pfad)
+    if p is None:
+        return list(dateien)
+    s = str(p)
+    return ([s] + [d for d in dateien if d.lower() != s.lower()])[:laenge]
+
+
+def zuletzt_dateien(dateien: list, anzahl: int = 8) -> list[dict]:
+    """Noch vorhandene zuletzt geöffnete Einträge für die Startseite."""
+    aus = []
+    for d in dateien:
+        p = erlaubt(d)
+        if p is None or not p.exists():
+            continue
+        aus.append({"name": p.name, "pfad": str(p), "ordner": p.is_dir(), "endung": "" if p.is_dir() else p.suffix.lower(),
+                    "ort": str(p.parent).replace(str(DESKTOP), "Desktop")})
+        if len(aus) >= anzahl:
+            break
+    return aus
+
+
+def schnellzugriff(genutzt: list, anzahl: int = 8) -> list[dict]:
+    """Zuletzt genutzte Apps zuerst, aufgefüllt mit festen Favoriten."""
+    favoriten = ["weclapp", "suche", "webmail", "outlook", "produktsuche", "map", "berichtsheft", "selectline"]
+    ids = list(dict.fromkeys([g for g in genutzt if app(g)] + favoriten))
+    return [a for a in (app(i) for i in ids) if a and a.get("dock", True) is not False][:anzahl]
+
+
+def desktop_suche(text: str, wurzel: Path | None = None, max_tiefe: int = 5, max_eintraege: int = 30000,
+                  treffer: int = 25) -> list[dict]:
+    """Dateien/Ordner unter dem Desktop, deren Name alle Suchwörter enthält. Begrenzte Tiefe und Anzahl, damit die
+    Suche auch bei großen Ordnern schnell bleibt; versteckte/Systemdateien bleiben außen vor."""
+    worte = [w for w in (text or "").lower().split() if w]
+    if not worte:
+        return []
+    wurzel = erlaubt(wurzel or DESKTOP)
+    if wurzel is None:
+        return []
+    aus, gesehen, stapel = [], 0, [(wurzel, 0)]
+    while stapel and gesehen < max_eintraege:
+        ordner, tiefe = stapel.pop()
+        try:
+            eintraege = list(os.scandir(ordner))
+        except OSError:
+            continue
+        for e in eintraege:
+            gesehen += 1
+            n = e.name
+            if n.lower() in VERSTECKT or n.startswith(("~$", "~WRL", ".")) or n.lower().endswith(".tmp"):
+                continue
+            try:
+                ist_ordner = e.is_dir(follow_symlinks=False)
+                if ist_ordner and getattr(e, "is_junction", lambda: False)():   # Windows-Verbindungspunkte nicht verfolgen
+                    continue
+            except OSError:
+                continue
+            if all(w in n.lower() for w in worte):
+                p = Path(e.path)
+                aus.append({"name": n, "pfad": str(p), "ordner": ist_ordner, "endung": "" if ist_ordner else p.suffix.lower(),
+                            "ort": str(p.parent).replace(str(DESKTOP), "Desktop")})
+            if ist_ordner and tiefe < max_tiefe:
+                stapel.append((Path(e.path), tiefe + 1))
+    aus.sort(key=lambda x: (not x["name"].lower().startswith(worte[0]), len(x["pfad"])))
+    return aus[:treffer]
 
 
 def dock_apps(zuletzt: list, sichtbar: int = 3) -> list[dict]:

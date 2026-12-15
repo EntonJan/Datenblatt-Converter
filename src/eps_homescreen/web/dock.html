@@ -1,62 +1,81 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
+<title>Startleiste</title>
 <link rel="stylesheet" href="stil.css">
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="hilfen.js"></script>
 <script src="gemeinsam.js"></script>
 <style>
 html,body{height:100%;overflow:hidden;background:transparent}
-body{background:var(--bg);padding:12px 16px 6px}
-.dock{display:flex;align-items:flex-start;gap:6px;padding:8px 12px;background:var(--glass);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none;height:100%}
-.dock::-webkit-scrollbar{display:none}
-.marke{display:flex;align-items:center;align-self:center;padding:0 14px 0 6px;margin-right:4px;border-right:1px solid var(--line);height:56px}
-.marke{cursor:pointer;border-radius:14px 0 0 14px;transition:opacity .15s}.marke:hover{opacity:.75}
-.marke img{height:28px}
-.gruppe{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+body{background:var(--bg);padding:10px 16px 6px}
+.dock{display:flex;align-items:flex-start;gap:6px;padding:8px 12px;background:var(--glass);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);height:100%}
+.apps{display:flex;align-items:flex-start;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.apps::-webkit-scrollbar{display:none}
+.marke{display:flex;align-items:center;align-self:center;padding:0 14px 0 6px;margin-right:4px;border:none;border-right:1px solid var(--line);height:56px;background:none;cursor:pointer;border-radius:14px 0 0 14px}
+.marke:hover{opacity:.75}.marke img{height:28px}
+.gruppe{display:flex;flex-direction:column;gap:2px;padding:0 6px;flex:0 1 auto}
 .gruppe+.gruppe{border-left:1px solid var(--line)}
 .tit{font-size:10.5px;letter-spacing:.14em;color:var(--faint);font-weight:600;text-transform:uppercase;padding-left:6px}
 .knoepfe{display:flex;gap:2px}
-.gruppe{min-width:0;flex:0 1 auto}
-.btn span:last-child{font-size:11.5px}
-.mehr .ic{background:var(--bg);color:var(--soft);font-size:16px;box-shadow:none;border:1px dashed var(--faint)}
-.btn{flex:1 1 0;min-width:60px;max-width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 4px;border-radius:14px;color:var(--ink);cursor:pointer;font-size:12px;line-height:1.2;text-align:center;hyphens:manual;transition:background .15s,transform .15s;user-select:none}
+.btn{flex:1 1 0;min-width:56px;max-width:86px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 4px;border:none;background:none;border-radius:14px;color:var(--ink);cursor:pointer;font-size:11px;line-height:1.2;text-align:center;transition:background .15s,transform .15s}
 .btn:hover{background:var(--accentBg);transform:translateY(-2px)}
-.ic{width:40px;height:40px;border-radius:12px;background:var(--card);box-shadow:0 3px 10px rgba(36,48,63,.10);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
-.ic img{width:24px;height:24px;object-fit:contain}
-.leiste{margin-left:auto;display:flex;align-items:center;align-self:center;gap:6px;padding-left:10px;border-left:1px solid var(--line)}
-.rund{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--soft)}
+.btn span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--card);box-shadow:0 3px 10px rgba(36,48,63,.10);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;overflow:hidden}
+.ic img{width:24px;height:24px;object-fit:contain}.ic img.voll{width:40px;height:40px}
+.mehr .ic{background:var(--bg);color:var(--soft);font-size:16px;box-shadow:none;border:1px dashed var(--faint)}
+.leiste{margin-left:auto;display:flex;align-items:center;align-self:center;gap:6px;padding-left:10px;border-left:1px solid var(--line);flex:none}
+.rund{height:38px;min-width:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;color:var(--soft);padding:0 10px;display:flex;align-items:center;gap:8px}
 .rund:hover{color:var(--accent);background:var(--accentBg)}
+.rund .lang{font-size:13px}
+@media (max-width:1700px){.rund .lang,.rund kbd{display:none}}
+@media (max-width:1250px){.tit{display:none}.btn span:last-child{display:none}.btn{min-width:48px;max-width:56px}.btn .ic{margin-top:10px}}
 </style></head><body>
-<div class="dock" id="dock"><div class="marke" id="marke" title="Startseite"><img src="eps.png" alt="EPS"></div></div>
+<nav class="dock" id="dock" aria-label="Startleiste">
+  <button class="marke" id="marke" title="Startseite" aria-label="Startseite"><img src="eps.png" alt=""></button>
+  <div class="apps" id="apps"></div>
+</nav>
 <script>
+function knopf(a) {
+  const b = document.createElement("button"); b.className = "btn"; b.type = "button";
+  b.title = (a.art === "pc" ? "Programm starten: " : a.art === "web" ? "Als Reiter öffnen: " : "Im Homescreen öffnen: ") + a.titel;
+  const ico = a.ico === "eps" ? `<img src="eps.png" alt="">` : a.ico ? `<img class="voll" src="${H.esc(a.ico)}" alt="">` : H.esc(a.mono || "");
+  b.innerHTML = `<span class="ic" aria-hidden="true" style="${a.farbe && !a.ico ? "background:" + H.esc(a.farbe) : ""}">${ico}</span><span>${H.esc(a.kurz || a.titel)}</span>`;
+  b.setAttribute("aria-label", a.titel);
+  b.onclick = () => ruf("oeffneApp", a.id);
+  return b;
+}
 async function zeichnen() {
-  const apps = JSON.parse(await ruf("apps"));
   const dock = document.getElementById("dock");
+  let apps;
+  try { apps = await rufJson("apps"); } catch (f) { toast("Startleiste: " + f.message); return; }
+  const appsBox = document.getElementById("apps");
   dock.querySelectorAll(".gruppe,.leiste").forEach(e => e.remove());
   const gruppen = {};
-  document.getElementById("marke").onclick = () => ruf("oeffneApp", "start");
   apps.filter(a => a.dock !== false && !a.mehr).forEach(a => {
     if (!gruppen[a.gruppe]) {
-      const g = document.createElement("div"); g.className = "gruppe";
-      g.innerHTML = `<div class="tit">${a.gruppe}</div><div class="knoepfe"></div>`; dock.appendChild(g); gruppen[a.gruppe] = g.lastChild;
+      const g = document.createElement("div"); g.className = "gruppe"; g.setAttribute("role", "group"); g.setAttribute("aria-label", a.gruppe);
+      g.innerHTML = `<div class="tit" aria-hidden="true">${H.esc(a.gruppe)}</div><div class="knoepfe"></div>`; appsBox.appendChild(g); gruppen[a.gruppe] = g.lastChild;
     }
-    const b = document.createElement("div"); b.className = "btn"; b.title = a.art === "pc" ? "Programm starten" : a.art === "web" ? "Als Reiter öffnen" : "Im Homescreen öffnen";
-    const ico = a.ico === "eps" ? `<img src="eps.png">` : a.ico ? `<img src="${a.ico}">` : a.mono;
-    b.innerHTML = `<span class="ic" style="${a.farbe ? "background:" + a.farbe : ""}">${ico}</span><span>${a.titel}</span>`;
-    b.onclick = () => ruf("oeffneApp", a.id);
-    gruppen[a.gruppe].appendChild(b);
+    gruppen[a.gruppe].appendChild(knopf(a));
   });
   if (apps.some(a => a.mehr) && gruppen["Programme"]) {
-    const m = document.createElement("div"); m.className = "btn mehr"; m.title = "Weitere Programme";
-    m.innerHTML = `<span class="ic">▾</span><span>Weitere</span>`;
+    const m = document.createElement("button"); m.className = "btn mehr"; m.type = "button"; m.title = "Weitere Programme"; m.setAttribute("aria-haspopup", "menu");
+    m.innerHTML = `<span class="ic" aria-hidden="true">▾</span><span>Weitere</span>`;
     m.onclick = () => ruf("programmeMenue");
     gruppen["Programme"].appendChild(m);
   }
   const l = document.createElement("div"); l.className = "leiste";
-  l.innerHTML = `<button class="rund" title="Claude ein/aus (Strg+Alt+X)" id="cl">✳</button><button class="rund" title="Vollbild (F11)" id="vb">⛶</button>`;
+  l.innerHTML = `<button class="rund" type="button" id="such" title="Suchen (Strg+K)" aria-label="Suchen, Strg+K"><span aria-hidden="true">🔎</span><span class="lang">Suchen</span><kbd>Strg K</kbd></button>` +
+                `<button class="rund" type="button" title="Claude ein/aus (Strg+Alt+X)" aria-label="Claude-Leiste ein oder aus" id="cl">✳</button>` +
+                `<button class="rund" type="button" title="Vollbild (F11)" aria-label="Vollbild ein oder aus" id="vb">⛶</button>`;
   dock.appendChild(l);
+  document.getElementById("such").onclick = () => ruf("paletteOeffnen");
   document.getElementById("cl").onclick = () => ruf("claudeUmschalten");
   document.getElementById("vb").onclick = () => ruf("vollbildUmschalten");
 }
+document.getElementById("marke").onclick = () => ruf("oeffneApp", "start");
+// Mausrad scrollt die Leiste waagrecht, wenn sie nicht ganz hineinpasst
+document.getElementById("apps").addEventListener("wheel", e => { const d = e.currentTarget; if (d.scrollWidth > d.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { d.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false});
 zeichnen();
-bereit.then(b => b.appsGeaendert.connect(zeichnen));
+bereit.then(b => b.appsGeaendert.connect(zeichnen)).catch(() => {});
 </script></body></html>
