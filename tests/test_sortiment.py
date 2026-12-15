@@ -17,10 +17,10 @@ def test_fachfremde_begriffe_nur_ohne_sortimentsbegriff():
 
 
 def test_mail_hinweis_ohne_signatur_und_eingang_selbst_pruefen():
-    fremd = Mail(betreff="Anfrage 2097645", absender_name="I. D.", absender_email="iryna@impexron.de",
+    fremd = Mail(betreff="Anfrage 2097645", absender_name="A. B.", absender_email="anna@handel-beispiel.de",
                  empfangen="2026-11-06T09:00", quelle="X",
                  text="Sehr geehrte Damen und Herren,\nbitte um Angebot: Elektronischer Lenkungsregler 1220-2201, "
-                      "Spannung 24V; Strom 40A, 1 St.\n\nMit freundlichen Grüßen\nIryna Demenko\nIMPEXRON GmbH")
+                      "Spannung 24V; Strom 40A, 1 St.\n\nMit freundlichen Grüßen\nAnna Beispiel\nHandel Beispiel GmbH")
     e = K.erkennen(fremd)
     assert e.fachfremd == ["Lenkungsregler"] and "Sortiment" in e.unsicher[0]
     assert eingang.geraete_finden(fremd, e, ["irgendein Gerät"]) == 0

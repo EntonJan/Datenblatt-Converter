@@ -37,6 +37,41 @@ _ORDNER_MUSTER = re.compile(r"^EPS-Produktsuche-v(\d+(?:\.\d+){0,2})$", re.I)
 _MUSTER = re.compile(r"^EPS-Produktsuche(?:-v(\d+(?:\.\d+){0,2}))?\.exe$", re.I)
 
 
+# ------------------------------------------------------------------------ Prüfsumme und Herkunft der Downloads
+DOWNLOAD_PREFIX = f"https://github.com/{REPO}/releases/download/"
+_PRUEFSUMMEN: dict[str, str] = {}      # Download-URL → SHA-256 aus der Release-Liste (GitHub „digest“)
+
+
+def _merken(asset: dict) -> str:
+    """Download-URL eines Release-Assets – nur aus dem eigenen Repository; die Prüfsumme wird dazu gemerkt."""
+    url = asset.get("browser_download_url", "") or ""
+    if not url.startswith(DOWNLOAD_PREFIX):
+        return ""
+    digest = asset.get("digest") or ""
+    if digest.startswith("sha256:"):
+        _PRUEFSUMMEN[url] = digest[7:].lower()
+    return url
+
+
+def _herkunft_pruefen(url: str) -> None:
+    if url.lower().startswith(("http://", "https://")) and not url.startswith(DOWNLOAD_PREFIX):
+        raise IOError("Update-Adresse gehört nicht zum EPS-Repository – Download abgebrochen")
+
+
+def _pruefsumme_pruefen(url: str, datei: Path) -> None:
+    soll = _PRUEFSUMMEN.get(url)
+    if not soll:
+        return
+    import hashlib
+    h = hashlib.sha256()
+    with datei.open("rb") as fh:
+        for block in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(block)
+    if h.hexdigest() != soll:
+        datei.unlink(missing_ok=True)
+        raise IOError("Prüfsumme des Downloads stimmt nicht – Update verworfen")
+
+
 def tupel(v: str) -> tuple:
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3]) or (0,)
 
@@ -57,7 +92,7 @@ def _ordner_gewuenscht() -> bool:
 
 
 def _asset(rel: dict, name: str) -> str:
-    return next((a.get("browser_download_url", "") for a in rel.get("assets", []) if a.get("name") == name), "")
+    return next((_merken(a) for a in rel.get("assets", []) if a.get("name") == name), "")
 
 
 def neueste(timeout: float = 6.0, releases: list | None = None, ordner: bool | None = None) -> tuple[str, str] | None:
@@ -98,6 +133,7 @@ def zieldatei(ordner: Path, version: str) -> Path:
 
 def herunterladen(url: str, ziel: Path, fortschritt=None) -> Path:
     """Lädt in eine .part-Datei und benennt erst bei vollständigem Download um."""
+    _herkunft_pruefen(url)
     teil = ziel.with_suffix(".part")
     with _anfrage(url, 30) as r:
         gesamt = int(r.headers.get("Content-Length") or 0)
@@ -114,6 +150,7 @@ def herunterladen(url: str, ziel: Path, fortschritt=None) -> Path:
     if gesamt and teil.stat().st_size != gesamt:
         teil.unlink(missing_ok=True)
         raise IOError("Download unvollständig")
+    _pruefsumme_pruefen(url, teil)
     if ziel.exists():
         ziel.unlink()
     teil.rename(ziel)
