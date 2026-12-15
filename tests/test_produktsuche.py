@@ -468,11 +468,11 @@ def test_shop_pruefen():
 
 def test_aktualisierung(tmp_path, monkeypatch):
     from eps_produktsuche import aktualisierung as A
-    rel = [{"tag_name": "v9.9.9", "assets": [{"name": A.ASSET, "browser_download_url": "c"}]},
-           {"tag_name": "produktsuche-v1.0.0", "assets": [{"name": A.ASSET, "browser_download_url": "a"}]},
-           {"tag_name": "produktsuche-v99.1.0", "assets": [{"name": A.ASSET, "browser_download_url": "b"}]},
-           {"tag_name": "produktsuche-v99.2.0", "draft": True, "assets": [{"name": A.ASSET, "browser_download_url": "d"}]}]
-    assert A.neueste(releases=rel) == ("99.1.0", "b")
+    rel = [{"tag_name": "v9.9.9", "assets": [{"name": A.ASSET, "browser_download_url": A.DOWNLOAD_PREFIX + "c"}]},
+           {"tag_name": "produktsuche-v1.0.0", "assets": [{"name": A.ASSET, "browser_download_url": A.DOWNLOAD_PREFIX + "a"}]},
+           {"tag_name": "produktsuche-v99.1.0", "assets": [{"name": A.ASSET, "browser_download_url": A.DOWNLOAD_PREFIX + "b"}]},
+           {"tag_name": "produktsuche-v99.2.0", "draft": True, "assets": [{"name": A.ASSET, "browser_download_url": A.DOWNLOAD_PREFIX + "d"}]}]
+    assert A.neueste(releases=rel) == ("99.1.0", A.DOWNLOAD_PREFIX + "b")
     assert A.neueste(releases=rel[:2]) is None
     for n in ["EPS-Produktsuche.exe", "EPS-Produktsuche-v1.1.0.exe", "EPS-Produktsuche-v99.0.0.exe", "anderes.exe"]:
         (tmp_path / n).write_bytes(b"x")
@@ -806,8 +806,8 @@ def test_update_waehlt_ordner_zip_und_installiert_ordner(tmp_path, monkeypatch):
     import zipfile
     from eps_produktsuche import aktualisierung as A
     rel = [{"tag_name": "produktsuche-v99.0.0", "assets": [
-        {"name": "EPS-Produktsuche.exe", "browser_download_url": "https://x/EPS-Produktsuche.exe"},
-        {"name": "EPS-Produktsuche-Ordner.zip", "browser_download_url": "https://x/EPS-Produktsuche-Ordner.zip"}]}]
+        {"name": "EPS-Produktsuche.exe", "browser_download_url": A.DOWNLOAD_PREFIX + "x/EPS-Produktsuche.exe"},
+        {"name": "EPS-Produktsuche-Ordner.zip", "browser_download_url": A.DOWNLOAD_PREFIX + "x/EPS-Produktsuche-Ordner.zip"}]}]
     assert A.neueste(releases=rel, ordner=False)[1].endswith(".exe")
     assert A.neueste(releases=rel, ordner=True)[1].endswith("Ordner.zip")
     alt = [{"tag_name": "produktsuche-v99.0.0", "assets": rel[0]["assets"][:1]}]
@@ -827,7 +827,7 @@ def test_update_waehlt_ordner_zip_und_installiert_ordner(tmp_path, monkeypatch):
         ziel.write_bytes(puffer.getvalue())
         return ziel
     monkeypatch.setattr(A, "herunterladen", laden)
-    neu = A.ordner_installieren("https://x/EPS-Produktsuche-Ordner.zip", "EPS-Produktsuche-v99.0.0",
+    neu = A.ordner_installieren(A.DOWNLOAD_PREFIX + "x/EPS-Produktsuche-Ordner.zip", "EPS-Produktsuche-v99.0.0",
                                 exe=lauf / "EPS-Produktsuche.exe")
     assert neu == basis / "EPS-Produktsuche-v99.0.0" / "EPS-Produktsuche.exe" and neu.read_text() == "neu"
     assert sorted(p.name for p in basis.iterdir()) == ["EPS-Produktsuche-Daten", "EPS-Produktsuche-v1.0.0",

@@ -44,7 +44,7 @@ def selbsttest(ziel: Path) -> int:
         verlauf.hinzufuegen(ziel / "verlauf.json", "30V 1kA", "Test")
         ok &= len(verlauf.laden(ziel / "verlauf.json")) == 1
         ok &= aktualisierung.neueste(releases=[{"tag_name": "produktsuche-v99.0.0", "assets": [
-            {"name": aktualisierung.ASSET, "browser_download_url": "x"}]}]) == ("99.0.0", "x")
+            {"name": aktualisierung.ASSET, "browser_download_url": aktualisierung.DOWNLOAD_PREFIX + "x"}]}]) == ("99.0.0", aktualisierung.DOWNLOAD_PREFIX + "x")
         from . import kunde as KD
         from .mail import Mail
         ek = KD.erkennen(Mail(absender_email="t@test-firma.de", text="Bitte 60V 100A\n\nMit freundlichen Grüßen\n"
