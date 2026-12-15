@@ -1,4 +1,4 @@
-# MCP-Server „EPS-Weclapp“ (Branch `weclapp`, nur lesen)
+# MCP-Server „EPS-Weclapp“ (EXE `EPS-Weclapp-Server.exe`, nur lesen)
 
 Gibt Claude (Claude-Desktop-App auf deinem Rechner) Werkzeuge für dein Weclapp. **Er schreibt nichts**: alle Zugriffe
 sind GET-Abfragen. Das Schreiben der `eps_…`-Werte bleibt in der Produktsuche (Einstellungen → Weclapp → Werte schreiben).
@@ -16,33 +16,38 @@ sind GET-Abfragen. Das Schreiben der `eps_…`-Werte bleibt in der Produktsuche 
 | `weclapp_geraete_suchen` | Gerätesuche wie in der Produktsuche („Stromquelle 0-30V 1kA 30kW“ oder Bestellnummer) |
 | `weclapp_eps_werte_planen` | Vorschau aus `Weclapp-eps-Werte.csv`: was „Werte schreiben“ ändern würde. Verändert nichts. |
 
-## Einrichten (Windows)
+## Einrichten (Windows) – mit der fertigen EXE (empfohlen, ohne Python)
 
-1. Branch `weclapp` im Ordner `Datenblatt-Converter` aktuell holen (`git pull`).
-2. Python 3.12 oder neuer. Einmalig: `pip install mcp keyring` (oder `pip install -r requirements-mcp.txt`).
-3. In der Produktsuche (Testversion) ist Adresse und Token schon eingetragen. Der Server liest den Token aus der
-   Windows-Anmeldeinformationsverwaltung. Er muss **unter demselben Windows-Benutzer** laufen.
-4. Claude-Desktop-App → Einstellungen → Entwickler → Konfiguration bearbeiten. In `claude_desktop_config.json` ergänzen
-   (Pfade anpassen, Backslashes doppelt):
+1. `EPS-Weclapp-Server.exe` vom GitHub-Release `weclapp-mcp-v…` in den Ordner
+   `…\Arbeiten-ausserhalb-der-Berichtshefte\EPS-Produktsuche` legen (neben den EPS-Connector).
+2. Im EPS-Connector ist Adresse und Token schon eingetragen. Die EXE liest den Token aus der
+   Windows-Anmeldeinformationsverwaltung – sie muss **unter demselben Windows-Benutzer** laufen.
+3. Claude-Desktop-App → Einstellungen → Entwickler → Konfiguration bearbeiten. In `claude_desktop_config.json` ergänzen
+   (gibt es schon einen Block `"mcpServers"`, nur den Eintrag `"eps-weclapp"` hineinsetzen):
 
 ```json
 {
   "mcpServers": {
     "eps-weclapp": {
-      "command": "C:\\Users\\Enkelmann\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
-      "args": ["-m", "eps_produktsuche.mcp_server", "--adresse", "nokbtjnwznizheh.weclapp.com"],
-      "env": { "PYTHONPATH": "C:\\Users\\Enkelmann\\Desktop\\Berichtsheft\\Arbeiten-ausserhalb-der-Berichtshefte\\Datenblatt-Converter\\src" }
+      "command": "C:\\Users\\Enkelmann\\Desktop\\Berichtsheft\\Arbeiten-ausserhalb-der-Berichtshefte\\EPS-Produktsuche\\EPS-Weclapp-Server.exe",
+      "args": ["--adresse", "https://nokbtjnwznizheh.weclapp.com"]
     }
   }
 }
 ```
 
-   * `--adresse` muss **genau so** geschrieben sein wie in der Produktsuche (Einstellungen → Weclapp-Adresse), sonst findet
-     der Server den Token nicht. Ohne `--adresse` liest er die Adresse aus der `einstellungen.json` der Produktsuche
-     (`--einstellungen <Pfad>` falls sie nicht neben dem Programm liegt).
-   * Den Token **niemals** in diese Datei schreiben.
-5. Claude-Desktop-App neu starten. Unter den Werkzeugen erscheinen die `weclapp_…`-Einträge.
-6. Test: „Zähle die Artikel in weclapp“ → `weclapp_zaehlen` (erwartet: die importierten Geräte und Optionsartikel).
+   * `--adresse` muss **genau so** geschrieben sein wie im EPS-Connector (Einstellungen → Weclapp-Adresse), sonst findet
+     die EXE den Token nicht. Den Token **niemals** in diese Datei schreiben.
+4. Claude-Desktop-App ganz beenden (auch im Infobereich) und neu starten. Unter den Werkzeugen erscheint „eps-weclapp“.
+5. Test im Chat: „Zähle die Artikel in Weclapp“ oder „Suche Kunde 10002“.
+
+Selbsttest ohne Weclapp: `EPS-Weclapp-Server.exe --selbsttest` (prüft gegen ein nachgebautes Weclapp).
+
+## Einrichten mit Python (Entwicklung)
+
+`pip install -r requirements-mcp.txt keyring`, dann wie oben, aber `"command"`: Pfad zu `python.exe`,
+`"args": ["-m", "eps_produktsuche.mcp_server", "--adresse", "https://nokbtjnwznizheh.weclapp.com"]` und
+`"env": {"PYTHONPATH": "<…>\\Datenblatt-Converter\\src"}`.
 
 Zum Ausprobieren ohne echtes System: `"--adresse", "demo"` (nachgebautes Weclapp, nur im Speicher).
 

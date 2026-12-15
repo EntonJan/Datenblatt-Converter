@@ -33,6 +33,7 @@ from .weclapp_schreiben import definitionen_lesen, planen, vorschau_zeilen, wert
 RESSOURCEN = ("article", "articleCategory", "articleSupplySource", "customAttributeDefinition", "party", "contact",
               "quotation", "salesOrder", "salesInvoice", "shipment", "purchaseOrder", "purchaseInvoice",
               "purchaseOrderRequest", "warehouse", "unit", "currency")
+VERSION = "1.0.0"                                  # eigene Versionsnummer der EXE „EPS-Weclapp-Server“
 MAX_SEITE = 50
 MAX_ZEILEN_PLAN = 40
 GERAETE_CACHE_SEKUNDEN = 600
@@ -221,8 +222,12 @@ def transport_aus_einstellungen(einstellungen_pfad: Path | None = None, adresse:
     if not adresse:
         from .einstellungen import Einstellungen
         if einstellungen_pfad is None:
-            from eps_converter import pfade
-            einstellungen_pfad = pfade.EINSTELLUNGEN_DATEI
+            neben = Path(sys.executable).parent / "EPS-Produktsuche-Daten" / "einstellungen.json"
+            if getattr(sys, "frozen", False) and neben.exists():   # EXE im Ordner des EPS-Connectors
+                einstellungen_pfad = neben
+            else:
+                from eps_converter import pfade
+                einstellungen_pfad = pfade.EINSTELLUNGEN_DATEI
         adresse = Einstellungen.laden(Path(einstellungen_pfad)).weclapp_adresse.strip()
     if not adresse:
         raise WeclappFehler("Keine Weclapp-Adresse: in der Produktsuche einstellen oder EPS_WECLAPP_ADRESSE setzen.")
@@ -270,7 +275,15 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="EPS-Weclapp MCP-Server (nur lesen)")
     ap.add_argument("--einstellungen", help="Pfad zu einstellungen.json der Produktsuche")
     ap.add_argument("--adresse", help="Weclapp-Adresse, z. B. nokbtjnwznizheh.weclapp.com (sonst aus den Einstellungen)")
+    ap.add_argument("--selbsttest", action="store_true", help="Prüft die EXE gegen das nachgebaute Weclapp und beendet sich")
+    ap.add_argument("--version", action="version", version=f"EPS-Weclapp-Server {VERSION}")
     args = ap.parse_args(argv)
+    if args.selbsttest:
+        t, web = transport_aus_einstellungen(None, "demo")
+        w = Werkzeuge(t, web)
+        server_bauen(w)                            # MCP-Bibliothek vorhanden und Werkzeuge registrierbar
+        print(f"EPS-Weclapp-Server {VERSION}: Selbsttest OK – {w.verbindung_testen()}")
+        return
     try:
         t, web = transport_aus_einstellungen(Path(args.einstellungen) if args.einstellungen else None, args.adresse or "")
     except WeclappFehler as e:

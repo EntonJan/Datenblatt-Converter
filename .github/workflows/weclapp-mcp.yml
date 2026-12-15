@@ -1,0 +1,56 @@
+name: EPS-Weclapp-Server bauen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/eps_produktsuche/mcp_server.py"
+      - "src/eps_produktsuche/weclapp*.py"
+      - "src/eps_produktsuche/zugang.py"
+      - "src/weclapp_mcp_main.py"
+      - "packaging/eps-weclapp-mcp.spec"
+      - ".github/workflows/weclapp-mcp.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Abhängigkeiten
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-mcp.txt keyring pyinstaller==6.22.3 pytest
+      - name: Tests
+        run: python -m pytest -q tests/test_mcp_server.py
+        env:
+          PYTHONPATH: src
+      - name: EXE bauen
+        run: pyinstaller --noconfirm --clean packaging/eps-weclapp-mcp.spec
+      - name: Selbsttest der EXE
+        run: dist\EPS-Weclapp-Server.exe --selbsttest
+      - name: Version lesen
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path src/eps_produktsuche/mcp_server.py -Pattern '^VERSION = "(.+?)"').Matches[0].Groups[1].Value
+          "tag=weclapp-mcp-v$v" >> $env:GITHUB_OUTPUT
+          git fetch --tags --quiet
+          if (git tag -l "weclapp-mcp-v$v") { "neu=false" >> $env:GITHUB_OUTPUT } else { "neu=true" >> $env:GITHUB_OUTPUT }
+      - name: Release anlegen (nur wenn die Versionsnummer neu ist)
+        if: steps.version.outputs.neu == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: EPS-Weclapp-Server ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          body: "EPS-Weclapp-Server.exe in den Ordner EPS-Produktsuche legen und in der Claude-Desktop-App eintragen (docs/mcp-server.md). Nur lesen."
+          files: dist/EPS-Weclapp-Server.exe
+          fail_on_unmatched_files: true
+          make_latest: false
