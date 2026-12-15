@@ -176,3 +176,21 @@ def test_aufraeumen_beim_start_ohne_alten_ordner(tmp_path, monkeypatch):
     monkeypatch.chdir(anderer)                                   # aktuelles Verzeichnis darf nie gelöscht werden
     U.nach_update(None, 0, eigen=eigen, warten=0, versuche=1)
     assert eigen.exists() and anderer.exists() and not rest.exists()
+
+
+def test_eps_map_daten_gueltig_und_verknuepft():
+    import json as _j
+    from eps_homescreen import karte
+    d = _j.loads(karte.MITGELIEFERT.read_text(encoding="utf-8"))
+    ids = {k["id"] for k in d["knoten"]}
+    assert d["stand"] and karte._gueltig(d)
+    assert all(e["a"] in ids and e["b"] in ids for e in d["kanten"])
+    assert all(k in ids for s in d["tour"] for k in s["k"])
+    apps = {a["id"] for a in K.APPS}
+    assert all(k["app"] in apps for k in d["knoten"] if k.get("app"))
+
+
+def test_eps_map_laden_faellt_zurueck(tmp_path):
+    from eps_homescreen import karte
+    d = karte.laden(url="http://127.0.0.1:9/nix", cache=tmp_path / "c.json", timeout=0.5)
+    assert d["quelle"] == "mitgeliefert" and d["knoten"]
