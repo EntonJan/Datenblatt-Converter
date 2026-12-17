@@ -284,7 +284,21 @@
    "f": [
     "tools"
    ],
-   "d": "KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen. Über die Erweiterung „EPS-Weclapp“ in der Claude-Desktop-App liest Claude Kunden, Artikel und Belege direkt aus Weclapp – nur lesen."
+   "d": "KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen. Über die Erweiterung „EPS-Weclapp“ in der Claude-Desktop-App liest Claude Kunden, Artikel und Belege direkt aus Weclapp – nur lesen. Über den NAVAYA-Connector kann Claude in Weclapp auch anlegen und ändern, aber nur auf den Befehl „@mcp“."
+  },
+  {
+   "id": "navaya",
+   "n": "NAVAYA-Connector",
+   "r": "MCP-Server für Weclapp",
+   "s": "🔌",
+   "x": 1320,
+   "y": 700,
+   "f": [
+    "kunde",
+    "daten",
+    "tools"
+   ],
+   "d": "Verbindet Claude direkt mit Weclapp: Kunden, Lieferanten, Artikel, Angebote, Aufträge, Rechnungen, Tickets und weitere Bereiche lesen, anlegen, ändern und löschen. Claude nutzt ihn nur, wenn „@mcp“ in der Nachricht steht. Lesen geht sofort, vor jeder Änderung fragt Claude nach. Zum reinen Nachschauen gibt es weiter die Erweiterung „EPS-Weclapp“ (nur lesen)."
   },
   {
    "id": "docker",
@@ -575,6 +589,27 @@
     "tools"
    ],
    "bog": -40
+  },
+  {
+   "a": "claude",
+   "b": "navaya",
+   "t": "nur mit „@mcp“",
+   "f": [
+    "kunde",
+    "daten",
+    "tools"
+   ]
+  },
+  {
+   "a": "navaya",
+   "b": "weclapp",
+   "t": "liest · legt an · ändert (nach OK)",
+   "f": [
+    "kunde",
+    "daten",
+    "tools"
+   ],
+   "bog": -30
   },
   {
    "a": "claude",
