@@ -227,7 +227,7 @@
    "f": [
     "daten"
    ],
-   "d": "Aufbereitete Exportdateien aus SelectLine: Geräte, Optionsartikel, Serien und Optionen je Gerät als Import-Paket für Weclapp – und Quelle der Gerätedaten des Konfigurators."
+   "d": "Aufbereitete Exportdateien aus SelectLine: Geräte, Optionsartikel, Serien und Optionen je Gerät als Import-Paket, das per CSV von Hand in Weclapp importiert wird – und Quelle der Gerätedaten des Konfigurators."
   },
   {
    "id": "produktsuche",
@@ -295,7 +295,7 @@
     "daten",
     "tools"
    ],
-   "d": "KI-Assistent und Schaltstelle zwischen unseren Tools und Weclapp: Homescreen (Claude-Leiste), Datenblätter und Stammdaten laufen über Claude und weiter über den NAVAYA-Connector nach Weclapp – nur auf den Befehl „@mcp“. Zum reinen Nachschauen liest Claude Weclapp auch direkt über die Erweiterung „EPS-Weclapp“. Außerdem entwickelt und pflegt Claude unsere Tools. Ausnahme: Der EPS-Connector hat eine eigene Schnittstelle zu Weclapp."
+   "d": "KI-Assistent und Schaltstelle zwischen unseren Tools und Weclapp: Homescreen (Claude-Leiste) und Datenblätter (geplant) laufen über Claude und weiter über den NAVAYA-Connector nach Weclapp – nur auf den Befehl „@mcp“. Zum reinen Nachschauen liest Claude Weclapp auch direkt über die Erweiterung „EPS-Weclapp“. Außerdem entwickelt und pflegt Claude unsere Tools. Nicht über Claude laufen der EPS-Connector (eigene Schnittstelle zu Weclapp) und der Stammdaten-Import (per CSV von Hand)."
   },
   {
    "id": "navaya",
@@ -673,13 +673,22 @@
   },
   {
    "a": "export",
-   "b": "claude",
-   "t": "Stammdaten · Import-Paket",
+   "b": "weclapp",
+   "t": "CSV-Import (von Hand)",
    "k": "migration",
    "f": [
     "daten"
+   ]
+  },
+  {
+   "a": "claude",
+   "b": "export",
+   "t": "bereitet Daten auf",
+   "f": [
+    "daten",
+    "tools"
    ],
-   "bog": -40
+   "bog": 40
   }
  ],
  "tour": [
@@ -902,8 +911,6 @@
    "k": [
     "selectline",
     "export",
-    "claude",
-    "navaya",
     "weclapp",
     "konfigurator"
    ],
@@ -914,14 +921,6 @@
     ],
     [
      "export",
-     "claude"
-    ],
-    [
-     "claude",
-     "navaya"
-    ],
-    [
-     "navaya",
      "weclapp"
     ],
     [
@@ -929,7 +928,7 @@
      "konfigurator"
     ]
    ],
-   "d": "Zum Schluss der Hintergrund: Die Artikeldaten stammen aus SelectLine und werden exportiert. Claude bereitet sie auf und bringt sie über den NAVAYA-Connector nach Weclapp; der Konfigurator bekommt aus dem Export seine Gerätedaten."
+   "d": "Zum Schluss der Hintergrund: Die Artikeldaten stammen aus SelectLine, werden exportiert, aufbereitet und per CSV von Hand in Weclapp importiert; der Konfigurator bekommt daraus seine Gerätedaten."
   }
  ]
 }
