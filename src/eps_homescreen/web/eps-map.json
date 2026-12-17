@@ -298,7 +298,7 @@
     "daten",
     "tools"
    ],
-   "d": "Verbindet Claude direkt mit Weclapp: Kunden, Lieferanten, Artikel, Angebote, Aufträge, Rechnungen, Tickets und weitere Bereiche lesen, anlegen, ändern und löschen. Claude nutzt ihn nur, wenn „@mcp“ in der Nachricht steht. Lesen geht sofort, vor jeder Änderung fragt Claude nach. Zum reinen Nachschauen gibt es weiter die Erweiterung „EPS-Weclapp“ (nur lesen)."
+   "d": "MCP-Server von Navaya, unserem Ansprechpartner für Weclapp. Verbindet Claude direkt mit Weclapp: Kunden, Lieferanten, Artikel, Angebote, Aufträge, Rechnungen, Tickets und weitere Bereiche lesen, anlegen, ändern und löschen. Claude nutzt ihn nur, wenn „@mcp“ in der Nachricht steht. Lesen geht sofort, vor jeder Änderung fragt Claude nach. Zum reinen Nachschauen gibt es weiter die Erweiterung „EPS-Weclapp“ (nur lesen)."
   },
   {
    "id": "docker",
