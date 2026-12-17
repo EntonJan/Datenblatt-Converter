@@ -4,64 +4,64 @@
  "cluster": [
   {
    "t": "Außen",
-   "x": 20,
-   "y": 150,
-   "w": 220,
-   "h": 680,
+   "x": 920,
+   "y": 451,
+   "w": 510,
+   "h": 369,
    "f": "#EEF1F6",
    "c": "#8E9AAB"
   },
   {
    "t": "Kommunikation & Vertrieb",
-   "x": 258,
-   "y": 70,
-   "w": 452,
-   "h": 330,
+   "x": 920,
+   "y": 75,
+   "w": 510,
+   "h": 362,
    "f": "#EAF1FB",
    "c": "#5F82B6"
   },
   {
    "t": "Web",
-   "x": 728,
-   "y": 70,
-   "w": 452,
-   "h": 330,
+   "x": 532,
+   "y": 75,
+   "w": 374,
+   "h": 352,
    "f": "#EEEAF8",
    "c": "#7F6AB3"
   },
   {
    "t": "Warenwirtschaft & Daten",
-   "x": 1000,
-   "y": 430,
-   "w": 442,
-   "h": 400,
+   "x": 532,
+   "y": 441,
+   "w": 374,
+   "h": 379,
    "f": "#E9F5EF",
    "c": "#3F8D68"
   },
   {
    "t": "Eigene Tools",
-   "x": 258,
-   "y": 430,
-   "w": 226,
-   "h": 400,
+   "x": 20,
+   "y": 237,
+   "w": 498,
+   "h": 336,
    "f": "#FBF1E6",
    "c": "#B7834A"
   },
   {
    "t": "Entwicklung",
-   "x": 1198,
-   "y": 70,
-   "w": 244,
-   "h": 330,
+   "x": 20,
+   "y": 75,
+   "w": 498,
+   "h": 148,
    "f": "#F2F2F4",
    "c": "#7D8592"
   },
   {
    "t": "KI-Schnittstelle",
-   "x": 502,
-   "y": 565,
-   "w": 480,
-   "h": 265,
+   "x": 20,
+   "y": 587,
+   "w": 498,
+   "h": 233,
    "f": "#E6F4F6",
    "c": "#3B8592"
   }
@@ -72,8 +72,8 @@
    "n": "Kunden",
    "r": "Anfragen · Bestellungen",
    "s": "🏭",
-   "x": 130,
-   "y": 250,
+   "x": 1305,
+   "y": 540,
    "f": [
     "kunde"
    ],
@@ -84,8 +84,8 @@
    "n": "Lieferanten",
    "r": "Hersteller · Einkauf",
    "s": "🏗️",
-   "x": 130,
-   "y": 480,
+   "x": 1045,
+   "y": 540,
    "f": [
     "kunde",
     "daten"
@@ -97,8 +97,8 @@
    "n": "Spedition",
    "r": "Dachser u. a.",
    "s": "🚚",
-   "x": 130,
-   "y": 700,
+   "x": 1045,
+   "y": 690,
    "f": [
     "kunde"
    ],
@@ -109,8 +109,8 @@
    "n": "Outlook",
    "r": "E-Mail · Anfragen",
    "s": "✉️",
-   "x": 375,
-   "y": 160,
+   "x": 1045,
+   "y": 380,
    "app": "outlook-neu",
    "f": [
     "kunde"
@@ -122,8 +122,8 @@
    "n": "Teams",
    "r": "Interne Absprachen",
    "s": "💬",
-   "x": 595,
-   "y": 160,
+   "x": 1045,
+   "y": 150,
    "app": "teams-web",
    "f": [],
    "d": "Für Geschäftscalls zum Planen (und die Berufsschule)."
@@ -133,8 +133,8 @@
    "n": "Smartlead",
    "r": "Kaltakquise · Katalog",
    "s": "📨",
-   "x": 375,
-   "y": 310,
+   "x": 1305,
+   "y": 255,
    "f": [
     "kunde"
    ],
@@ -145,8 +145,8 @@
    "n": "Apollo.io",
    "r": "Lead-Datenbank",
    "s": "🎯",
-   "x": 595,
-   "y": 310,
+   "x": 1305,
+   "y": 150,
    "f": [],
    "d": "Liefert Kontakte potenzieller Neukunden für die Kaltakquise."
   },
@@ -155,8 +155,8 @@
    "n": "Homepage",
    "r": "eps-germany.de · Shop",
    "s": "🌐",
-   "x": 840,
-   "y": 160,
+   "x": 719,
+   "y": 255,
    "app": "homepage",
    "f": [
     "kunde"
@@ -168,8 +168,8 @@
    "n": "Produktkonfigurator",
    "r": "Plugin auf der Homepage",
    "s": "🧩",
-   "x": 1066,
-   "y": 160,
+   "x": 719,
+   "y": 360,
    "app": "konfigurator",
    "f": [
     "kunde",
@@ -183,8 +183,8 @@
    "n": "CHARISMARCOM",
    "r": "Agentur Relaunch",
    "s": "🎨",
-   "x": 953,
-   "y": 310,
+   "x": 719,
+   "y": 150,
    "f": [],
    "d": "Webagentur für den Relaunch der Homepage. Gemeinsame To-do-Liste, u. a. URL-Liste für Weiterleitungen."
   },
@@ -193,8 +193,8 @@
    "n": "Weclapp",
    "r": "Warenwirtschaft (ERP)",
    "s": "📦",
-   "x": 1221,
-   "y": 520,
+   "x": 788,
+   "y": 540,
    "app": "weclapp",
    "zentral": true,
    "f": [
@@ -208,8 +208,8 @@
    "n": "SelectLine",
    "r": "Warenwirtschaft · alt",
    "s": "🗄️",
-   "x": 1334,
-   "y": 745,
+   "x": 650,
+   "y": 770,
    "app": "selectline",
    "f": [
     "daten"
@@ -221,8 +221,8 @@
    "n": "Stammdaten-Export",
    "r": "CSV · Import-Paket",
    "s": "📑",
-   "x": 1109,
-   "y": 745,
+   "x": 650,
+   "y": 665,
    "app": "import",
    "f": [
     "daten"
@@ -234,8 +234,8 @@
    "n": "EPS-Connector",
    "r": "Desktop-App · Vertrieb",
    "s": "🔎",
-   "x": 371,
-   "y": 510,
+   "x": 402,
+   "y": 500,
    "app": "produktsuche",
    "f": [
     "kunde",
@@ -248,8 +248,8 @@
    "n": "Datenblatt-Converter",
    "r": "PDF → EPS-Datenblatt",
    "s": "📄",
-   "x": 371,
-   "y": 785,
+   "x": 402,
+   "y": 330,
    "app": "converter",
    "f": [
     "daten",
@@ -262,8 +262,8 @@
    "n": "EPS-Homescreen",
    "r": "Startzentrale",
    "s": "🏠",
-   "x": 371,
-   "y": 640,
+   "x": 172,
+   "y": 415,
    "f": [
     "tools"
    ],
@@ -274,8 +274,8 @@
    "n": "GitHub",
    "r": "Code · Updates",
    "s": "🐙",
-   "x": 1320,
-   "y": 330,
+   "x": 145,
+   "y": 160,
    "app": "github",
    "f": [
     "tools"
@@ -287,8 +287,8 @@
    "n": "Claude",
    "r": "KI-Assistenz",
    "s": "✳️",
-   "x": 615,
-   "y": 640,
+   "x": 145,
+   "y": 690,
    "app": "claude-projekt",
    "f": [
     "kunde",
@@ -302,8 +302,8 @@
    "n": "NAVAYA-Connector",
    "r": "MCP-Server für Weclapp",
    "s": "🔌",
-   "x": 869,
-   "y": 640,
+   "x": 402,
+   "y": 690,
    "f": [
     "kunde",
     "daten",
@@ -316,8 +316,8 @@
    "n": "Docker",
    "r": "Testumgebung",
    "s": "🐳",
-   "x": 1320,
-   "y": 170,
+   "x": 402,
+   "y": 160,
    "app": "docker",
    "f": [
     "tools"
@@ -333,7 +333,7 @@
    "f": [
     "kunde"
    ],
-   "bog": -60
+   "bog": 220
   },
   {
    "a": "homepage",
@@ -350,7 +350,7 @@
    "f": [
     "kunde"
    ],
-   "bog": 30
+   "bog": 10
   },
   {
    "a": "konfigurator",
@@ -359,7 +359,7 @@
    "f": [
     "kunde"
    ],
-   "bog": -70
+   "bog": 20
   },
   {
    "a": "kunden",
@@ -385,7 +385,7 @@
    "f": [
     "kunde"
    ],
-   "bog": 40
+   "bog": -10
   },
   {
    "a": "produktsuche",
@@ -393,8 +393,7 @@
    "t": "Gerätesuche als Reiter",
    "f": [
     "tools"
-   ],
-   "bog": 0
+   ]
   },
   {
    "a": "produktsuche",
@@ -403,7 +402,7 @@
    "f": [
     "tools"
    ],
-   "bog": -25
+   "bog": 20
   },
   {
    "a": "produktsuche",
@@ -412,8 +411,7 @@
    "k": "geplant",
    "f": [
     "kunde"
-   ],
-   "bog": 25
+   ]
   },
   {
    "a": "weclapp",
@@ -423,7 +421,7 @@
    "f": [
     "kunde"
    ],
-   "bog": -110
+   "bog": 90
   },
   {
    "a": "weclapp",
@@ -433,7 +431,7 @@
    "f": [
     "kunde"
    ],
-   "bog": 190
+   "bog": -20
   },
   {
    "a": "hersteller",
@@ -449,8 +447,7 @@
    "t": "Ware → Wareneingang",
    "f": [
     "kunde"
-   ],
-   "bog": -150
+   ]
   },
   {
    "a": "weclapp",
@@ -460,7 +457,7 @@
    "f": [
     "kunde"
    ],
-   "bog": -190
+   "bog": 20
   },
   {
    "a": "spedition",
@@ -470,7 +467,7 @@
    "f": [
     "kunde"
    ],
-   "bog": 225
+   "bog": 10
   },
   {
    "a": "hersteller",
@@ -486,8 +483,7 @@
    "t": "EPS-Datenblätter",
    "f": [
     "daten"
-   ],
-   "bog": -60
+   ]
   },
   {
    "a": "selectline",
@@ -506,7 +502,7 @@
    "f": [
     "daten"
    ],
-   "bog": 0
+   "bog": -55
   },
   {
    "a": "weclapp",
@@ -516,7 +512,7 @@
    "f": [
     "daten"
    ],
-   "bog": 30
+   "bog": 60
   },
   {
    "a": "apollo",
@@ -531,7 +527,8 @@
   {
    "a": "teams",
    "b": "kunden",
-   "t": "Geschäftscalls"
+   "t": "Geschäftscalls",
+   "bog": -72
   },
   {
    "a": "agentur",
@@ -544,7 +541,8 @@
    "t": "Test vor Live-Gang",
    "f": [
     "tools"
-   ]
+   ],
+   "bog": 30
   },
   {
    "a": "github",
@@ -552,8 +550,7 @@
    "t": "Updates · Checkliste",
    "f": [
     "tools"
-   ],
-   "bog": 60
+   ]
   },
   {
    "a": "github",
@@ -561,8 +558,7 @@
    "t": "Updates",
    "f": [
     "tools"
-   ],
-   "bog": 60
+   ]
   },
   {
    "a": "github",
@@ -571,7 +567,7 @@
    "f": [
     "tools"
    ],
-   "bog": 100
+   "bog": -20
   },
   {
    "a": "claude",
@@ -580,7 +576,7 @@
    "f": [
     "tools"
    ],
-   "bog": -45
+   "bog": -20
   },
   {
    "a": "claude",
@@ -601,15 +597,16 @@
     "daten",
     "tools"
    ],
-   "bog": 0
+   "bog": -20
   },
   {
    "a": "claude",
    "b": "github",
-   "t": "entwickelt Code",
+   "t": "Code",
    "f": [
     "tools"
-   ]
+   ],
+   "bog": -150
   },
   {
    "a": "homescreen",
@@ -669,7 +666,7 @@
    "f": [
     "daten"
    ],
-   "bog": 20
+   "bog": 42
   },
   {
    "a": "export",
@@ -688,7 +685,7 @@
     "daten",
     "tools"
    ],
-   "bog": 40
+   "bog": 130
   }
  ],
  "tour": [
