@@ -55,6 +55,9 @@ APPS: list[dict] = [
     {"id": "homepage", "gruppe": "Web", "titel": "Homepage", "art": "web", "ico": "eps", "ziel": "https://www.eps-germany.de"},
     {"id": "github", "gruppe": "Web", "titel": "GitHub", "art": "web", "ico": ico("github"),
      "ziel": "https://github.com/EntonJan"},
+    {"id": "outlook-neu", "gruppe": "Programme", "titel": "Outlook", "art": "pc", "ico": ico("outlook"), "fest": True,
+     "ziel": "olk.exe",                                    # neues Outlook (Microsoft Store), Startbefehl der App
+     "alternativ": [r"shell:AppsFolder\Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows"]},
     {"id": "outlook", "gruppe": "Programme", "titel": "Outlook klassisch", "art": "pc", "ico": ico("outlook"),
      "ziel": "outlook.exe"},
     {"id": "teams", "gruppe": "Programme", "titel": "Teams App", "art": "pc", "ico": ico("teams"), "ziel": "msteams:"},
@@ -165,7 +168,7 @@ def zuletzt_dateien(dateien: list, anzahl: int = 8) -> list[dict]:
 
 def schnellzugriff(genutzt: list, anzahl: int = 8) -> list[dict]:
     """Zuletzt genutzte Apps zuerst, aufgefüllt mit festen Favoriten."""
-    favoriten = ["weclapp", "suche", "webmail", "outlook", "produktsuche", "map", "berichtsheft", "selectline"]
+    favoriten = ["weclapp", "suche", "webmail", "outlook-neu", "produktsuche", "map", "berichtsheft", "selectline"]
     ids = list(dict.fromkeys([g for g in genutzt if app(g)] + favoriten))
     return [a for a in (app(i) for i in ids) if a and a.get("dock", True) is not False][:anzahl]
 
@@ -208,13 +211,13 @@ def desktop_suche(text: str, wurzel: Path | None = None, max_tiefe: int = 5, max
     return aus[:treffer]
 
 
-def dock_apps(zuletzt: list, sichtbar: int = 3) -> list[dict]:
-    """App-Liste für die Leiste: Programme nach „zuletzt genutzt“ sortiert, nur die ersten `sichtbar` direkt,
-    der Rest mit „mehr“: True (kommt ins Aufklappmenü)."""
+def dock_apps(zuletzt: list, sichtbar: int = 4) -> list[dict]:
+    """App-Liste für die Leiste: Programme mit „fest“ zuerst (immer sichtbar), danach nach „zuletzt genutzt“;
+    nur die ersten `sichtbar` direkt, der Rest mit „mehr“: True (kommt ins Aufklappmenü)."""
     progs = [a for a in APPS if a["gruppe"] == "Programme"]
     rang = {z: i for i, z in enumerate(zuletzt)}
     reihe = {a["id"]: i for i, a in enumerate(progs)}
-    progs.sort(key=lambda a: (rang.get(a["id"], 99), reihe[a["id"]]))
+    progs.sort(key=lambda a: (not a.get("fest"), rang.get(a["id"], 99), reihe[a["id"]]))
     mehr = {a["id"] for a in progs[sichtbar:]}
     andere = [a for a in APPS if a["gruppe"] != "Programme"]
     return andere + [{**a, "mehr": a["id"] in mehr} for a in progs]

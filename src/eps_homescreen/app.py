@@ -570,9 +570,11 @@ class Fenster(QMainWindow):
         elif art == "web":
             self.web_reiter(ziel, a["titel"], "app:" + app_id)
         elif art == "pc":
-            if ("\\" in ziel or "/" in ziel) and not Path(ziel).exists():
+            ziele = [ziel] + list(a.get("alternativ", []))
+            vorhanden = [z for z in ziele if z.startswith("shell:") or not ("\\" in z or "/" in z) or Path(z).exists()]
+            if not vorhanden:
                 return self._hinweis(f"{a['titel']} wurde nicht gefunden:\n{ziel}")
-            if not oeffne_mit_windows(ziel):
+            if not any(oeffne_mit_windows(z) for z in vorhanden):
                 self._hinweis(f"{a['titel']} ließ sich nicht starten.")
 
     # ------------------------------------------------------------------ Aktionen

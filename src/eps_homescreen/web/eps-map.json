@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-15",
+ "stand": "2026-12-17",
  "hinweis": "Daten der EPS-Map im Homescreen. Wird bei jeder Änderung an Programmen, Verbindungen oder Abläufen gepflegt; der Homescreen lädt diese Datei beim Öffnen der Karte.",
  "cluster": [
   {
@@ -102,11 +102,11 @@
    "s": "✉️",
    "x": 375,
    "y": 160,
-   "app": "outlook",
+   "app": "outlook-neu",
    "f": [
     "kunde"
    ],
-   "d": "Postfach bei Hetzner (Outlook klassisch, Webmail und in Weclapp eingebunden – überall dasselbe Postfach). Anfragen, Bestellungen und Bestellbestätigungen werden in die Ordner unter „Arbeitssystem“ einsortiert – in Outlook oder direkt in Weclapp. Der EPS-Connector liest diese Ordner."
+   "d": "Postfach bei Hetzner (neues Outlook als Arbeitsprogramm, Outlook klassisch für Makros, Webmail und in Weclapp eingebunden – überall dasselbe Postfach). Anfragen, Bestellungen und Bestellbestätigungen werden in die Ordner unter „Arbeitssystem“ einsortiert – in Outlook oder direkt in Weclapp. Der EPS-Connector liest diese Ordner."
   },
   {
    "id": "teams",

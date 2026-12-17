@@ -147,13 +147,15 @@ def test_neueste_exe(tmp_path):
     assert K.neueste_exe(tmp_path / "fehlt", "*.exe") is None
 
 
-def test_dock_zeigt_drei_zuletzt_genutzte_programme():
-    z = K.merken(K.merken([], "chrome"), "selectline")
-    assert z == ["selectline", "chrome"] and K.merken(z, "chrome")[0] == "chrome"
+def test_dock_zeigt_outlook_fest_und_drei_zuletzt_genutzte_programme():
+    z = K.merken(K.merken(K.merken([], "docker"), "chrome"), "selectline")
+    assert z == ["selectline", "chrome", "docker"] and K.merken(z, "chrome")[0] == "chrome"
     progs = [a for a in K.dock_apps(z) if a["gruppe"] == "Programme"]
     sichtbar = [a["id"] for a in progs if not a["mehr"]]
-    assert sichtbar[:2] == ["selectline", "chrome"] and len(sichtbar) == 3
-    assert sum(a["mehr"] for a in progs) == len(progs) - 3
+    assert sichtbar == ["outlook-neu", "selectline", "chrome", "docker"]       # neues Outlook immer vorn
+    assert sum(a["mehr"] for a in progs) == len(progs) - 4
+    assert "outlook" in [a["id"] for a in progs if a["mehr"]]                  # Outlook klassisch unter „Weitere“
+    assert K.app("outlook-neu")["ziel"] == "olk.exe" and K.app("outlook")["ziel"] == "outlook.exe"
 
 
 def test_geraetesuche_mit_connector_daten(tmp_path):
