@@ -11,7 +11,9 @@ html,body{height:100%}
 body{overflow:auto}
 .seite{max-width:1500px;margin:0 auto;padding:10px 18px 24px;display:flex;flex-direction:column;gap:16px;min-height:100%}
 /* Kopf: Gruß, Suche, Status */
-.kopf{display:grid;grid-template-columns:minmax(200px,1fr) minmax(280px,1.3fr) auto;gap:16px;align-items:center}
+.kopf{display:grid;grid-template-columns:minmax(200px,1fr) auto minmax(280px,1.3fr) auto;gap:16px;align-items:center}
+.hefter{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:11px 16px;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.hefter:hover{border-color:var(--accent);color:var(--accent)}
 .gruss h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.01em}
 .gruss p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .suchfeld{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;cursor:text;color:var(--soft);font-size:15px;text-align:left}
@@ -86,12 +88,13 @@ details.block>summary::after{content:" ▸"}details.block[open]>summary::after{c
 .palette [role=option] small{color:var(--soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .palette .fuss{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;flex-wrap:wrap}
 /* schmal / „mobil“ */
-@media (max-width:1100px){.kopf{grid-template-columns:1fr 1fr}.status{grid-column:1/-1;justify-content:flex-start}.raster{grid-template-columns:1fr}.baumblock{max-height:none;min-height:360px}}
+@media (max-width:1100px){.kopf{grid-template-columns:1fr auto}.suchfeld{grid-column:1/-1}.status{grid-column:1/-1;justify-content:flex-start}.raster{grid-template-columns:1fr}.baumblock{max-height:none;min-height:360px}}
 @media (max-width:720px){.kopf{grid-template-columns:1fr}.werkzeuge{grid-template-columns:1fr}.seite{padding:8px 10px 20px}.gruss h1{font-size:22px}.kacheln{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style></head><body>
 <main class="seite">
   <header class="kopf">
     <div class="gruss"><h1 id="gruss">Hallo, Enton</h1><p id="datum"></p></div>
+    <button class="hefter" id="hefter" type="button" title="Schulhefter öffnen (Arbeitsblätter der Berufsschule)"><span aria-hidden="true">📒</span>Schulhefter</button>
     <button class="suchfeld" id="suchfeld" type="button" aria-haspopup="dialog" aria-label="Suchen: Apps, Ordner, Dateien, Geräte (Strg+K)">
       <span aria-hidden="true">🔎</span><span class="t">Apps, Ordner, Dateien oder Geräte suchen …</span><kbd>Strg K</kbd></button>
     <div class="status" aria-live="polite"><span class="chip" id="chipUpdate">Version …</span></div>
@@ -218,6 +221,7 @@ async function zeigeEinstellungen() {
 $("gsForm").onsubmit = ev => { ev.preventDefault(); const t = $("gsText").value.trim(); ruf("geraetesucheOeffnen", t); };
 document.querySelectorAll(".beispiele button").forEach(b => b.onclick = () => { $("gsText").value = b.textContent; ruf("geraetesucheOeffnen", b.textContent); });
 $("mapAuf").onclick = () => ruf("oeffneApp", "map");
+$("hefter").onclick = () => ruf("oeffneApp", "hefter");
 
 // ---------------------------------------------------------------- Befehlspalette (Strg+K)
 const palette = (() => {

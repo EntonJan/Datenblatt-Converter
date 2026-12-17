@@ -46,6 +46,8 @@ APPS: list[dict] = [
      "ziel": "https://claude.ai/recents"},
     {"id": "claude-projekt", "gruppe": "Claude", "titel": "Projekt", "art": "web", "ico": ico("claude"),
      "ziel": "https://claude.ai/project/01a0a3c9-6888-7605-9c05-b314689cbcf8"},
+    {"id": "hefter", "gruppe": "Web", "titel": "Schulhefter", "art": "web", "mono": "📒", "farbe": "#F3E3B5",
+     "ziel": "https://claude.ai/artifact/LU6U36kRvCDwBmJNEfzhvJ", "dock": False},   # Knopf auf der Startseite
     {"id": "webmail", "gruppe": "Web", "titel": "Webmail", "art": "web", "mono": "✉️", "farbe": "#C9D8EE",
      "ziel": "https://webmail.your-server.de"},
     {"id": "teams-web", "gruppe": "Web", "titel": "Teams", "art": "web", "ico": ico("teams"),

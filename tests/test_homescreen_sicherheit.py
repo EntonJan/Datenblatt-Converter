@@ -294,3 +294,11 @@ def test_bruecke_verlauf_loeschen(bruecke):
     b, f, _, _ = bruecke
     b.verlaufLeeren()
     assert f.einst.dateien == [] and f.einst.genutzt == []
+
+
+def test_schulhefter_nur_auf_der_startseite():
+    from eps_homescreen import konfig as K
+    h = K.app("hefter")
+    assert h["art"] == "web" and S.https_url(h["ziel"], S.VERTRAUT) and h["dock"] is False
+    assert "hefter" not in [a["id"] for a in K.dock_apps([]) if a.get("dock", True) is not False]
+    assert 'ruf("oeffneApp", "hefter")' in (WEB / "start.html").read_text(encoding="utf-8")
