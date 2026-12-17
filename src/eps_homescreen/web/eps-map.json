@@ -31,9 +31,9 @@
   },
   {
    "t": "Warenwirtschaft & Daten",
-   "x": 728,
+   "x": 1000,
    "y": 430,
-   "w": 452,
+   "w": 442,
    "h": 400,
    "f": "#E9F5EF",
    "c": "#3F8D68"
@@ -42,7 +42,7 @@
    "t": "Eigene Tools",
    "x": 258,
    "y": 430,
-   "w": 452,
+   "w": 226,
    "h": 400,
    "f": "#FBF1E6",
    "c": "#B7834A"
@@ -52,9 +52,18 @@
    "x": 1198,
    "y": 70,
    "w": 244,
-   "h": 760,
+   "h": 330,
    "f": "#F2F2F4",
    "c": "#7D8592"
+  },
+  {
+   "t": "KI-Schnittstelle",
+   "x": 502,
+   "y": 565,
+   "w": 480,
+   "h": 265,
+   "f": "#E6F4F6",
+   "c": "#3B8592"
   }
  ],
  "knoten": [
@@ -184,8 +193,8 @@
    "n": "Weclapp",
    "r": "Warenwirtschaft (ERP)",
    "s": "📦",
-   "x": 953,
-   "y": 530,
+   "x": 1221,
+   "y": 520,
    "app": "weclapp",
    "zentral": true,
    "f": [
@@ -199,7 +208,7 @@
    "n": "SelectLine",
    "r": "Warenwirtschaft · alt",
    "s": "🗄️",
-   "x": 840,
+   "x": 1334,
    "y": 745,
    "app": "selectline",
    "f": [
@@ -212,7 +221,7 @@
    "n": "Stammdaten-Export",
    "r": "CSV · Import-Paket",
    "s": "📑",
-   "x": 1066,
+   "x": 1109,
    "y": 745,
    "app": "import",
    "f": [
@@ -225,22 +234,22 @@
    "n": "EPS-Connector",
    "r": "Desktop-App · Vertrieb",
    "s": "🔎",
-   "x": 375,
-   "y": 530,
+   "x": 371,
+   "y": 510,
    "app": "produktsuche",
    "f": [
     "kunde",
     "tools"
    ],
-   "d": "Unser internes Werkzeug (bisher „Produktsuche“): findet zu einer Anfrage passende EPS-Geräte und liest die Anfrage- und Bestellordner aus Outlook (die Weclapp-Schnittstelle gibt keinen Posteingang heraus). Die Gerätesuche gibt es auch als Reiter im Homescreen. Geplant: legt Angebot, Auftrag und Auftragsbestätigung direkt in Weclapp an."
+   "d": "Unser internes Werkzeug (bisher „Produktsuche“): findet zu einer Anfrage passende EPS-Geräte und liest die Anfrage- und Bestellordner aus Outlook (die Weclapp-Schnittstelle gibt keinen Posteingang heraus). Die Gerätesuche gibt es auch als Reiter im Homescreen. Hat eine eigene Schnittstelle zu Weclapp, ohne Umweg über Claude. Geplant: legt Angebot, Auftrag und Auftragsbestätigung direkt in Weclapp an."
   },
   {
    "id": "converter",
    "n": "Datenblatt-Converter",
    "r": "PDF → EPS-Datenblatt",
    "s": "📄",
-   "x": 375,
-   "y": 690,
+   "x": 371,
+   "y": 785,
    "app": "converter",
    "f": [
     "daten",
@@ -253,12 +262,12 @@
    "n": "EPS-Homescreen",
    "r": "Startzentrale",
    "s": "🏠",
-   "x": 595,
-   "y": 775,
+   "x": 371,
+   "y": 640,
    "f": [
     "tools"
    ],
-   "d": "Diese App: Startseite als Arbeitsbereich (Schnellzugriff, zuletzt geöffnet, Gerätesuche, Arbeitsordner), Suche über alles mit Strg+K, startet alle Programme, öffnet Ordner und Webseiten als Reiter, hat Claude an der Seite und die EPS-Map. Aktualisiert sich selbst über GitHub (mit Prüfsumme)."
+   "d": "Diese App: Startseite als Arbeitsbereich (Schnellzugriff, zuletzt geöffnet, Gerätesuche, Arbeitsordner), Suche über alles mit Strg+K, startet alle Programme, öffnet Ordner und Webseiten als Reiter, hat Claude fest an der Seite (darüber mit „@mcp“ auch Zugriff auf Weclapp) und die EPS-Map. Aktualisiert sich selbst über GitHub (mit Prüfsumme)."
   },
   {
    "id": "github",
@@ -278,21 +287,23 @@
    "n": "Claude",
    "r": "KI-Assistenz",
    "s": "✳️",
-   "x": 1320,
-   "y": 530,
+   "x": 615,
+   "y": 640,
    "app": "claude-projekt",
    "f": [
+    "kunde",
+    "daten",
     "tools"
    ],
-   "d": "KI-Assistent: entwickelt und pflegt unsere Tools, bereitet Daten für Weclapp auf und hilft bei Texten und Auswertungen. Über die Erweiterung „EPS-Weclapp“ in der Claude-Desktop-App liest Claude Kunden, Artikel und Belege direkt aus Weclapp – nur lesen. Über den NAVAYA-Connector kann Claude in Weclapp auch anlegen und ändern, aber nur auf den Befehl „@mcp“."
+   "d": "KI-Assistent und Schaltstelle zwischen unseren Tools und Weclapp: Homescreen (Claude-Leiste), Datenblätter und Stammdaten laufen über Claude und weiter über den NAVAYA-Connector nach Weclapp – nur auf den Befehl „@mcp“. Zum reinen Nachschauen liest Claude Weclapp auch direkt über die Erweiterung „EPS-Weclapp“. Außerdem entwickelt und pflegt Claude unsere Tools. Ausnahme: Der EPS-Connector hat eine eigene Schnittstelle zu Weclapp."
   },
   {
    "id": "navaya",
    "n": "NAVAYA-Connector",
    "r": "MCP-Server für Weclapp",
    "s": "🔌",
-   "x": 1320,
-   "y": 700,
+   "x": 869,
+   "y": 640,
    "f": [
     "kunde",
     "daten",
@@ -383,16 +394,16 @@
    "f": [
     "tools"
    ],
-   "bog": -30
+   "bog": 0
   },
   {
    "a": "produktsuche",
    "b": "weclapp",
-   "t": "Artikel & Preise (API)",
+   "t": "eigene Schnittstelle: Artikel & Preise (API)",
    "f": [
     "tools"
    ],
-   "bog": -30
+   "bog": -25
   },
   {
    "a": "produktsuche",
@@ -402,7 +413,7 @@
    "f": [
     "kunde"
    ],
-   "bog": 35
+   "bog": 25
   },
   {
    "a": "weclapp",
@@ -422,7 +433,7 @@
    "f": [
     "kunde"
    ],
-   "bog": -40
+   "bog": 190
   },
   {
    "a": "hersteller",
@@ -439,7 +450,7 @@
    "f": [
     "kunde"
    ],
-   "bog": 150
+   "bog": -150
   },
   {
    "a": "weclapp",
@@ -449,7 +460,7 @@
    "f": [
     "kunde"
    ],
-   "bog": -60
+   "bog": -190
   },
   {
    "a": "spedition",
@@ -459,7 +470,7 @@
    "f": [
     "kunde"
    ],
-   "bog": -60
+   "bog": 225
   },
   {
    "a": "hersteller",
@@ -476,31 +487,12 @@
    "f": [
     "daten"
    ],
-   "bog": -90
-  },
-  {
-   "a": "converter",
-   "b": "weclapp",
-   "t": "Datenblätter je Artikel",
-   "k": "geplant",
-   "f": [
-    "daten"
-   ],
-   "bog": 40
+   "bog": -60
   },
   {
    "a": "selectline",
    "b": "export",
    "t": "Export",
-   "k": "migration",
-   "f": [
-    "daten"
-   ]
-  },
-  {
-   "a": "export",
-   "b": "weclapp",
-   "t": "Import-Paket",
    "k": "migration",
    "f": [
     "daten"
@@ -514,7 +506,7 @@
    "f": [
     "daten"
    ],
-   "bog": -70
+   "bog": 0
   },
   {
    "a": "weclapp",
@@ -524,7 +516,7 @@
    "f": [
     "daten"
    ],
-   "bog": -40
+   "bog": 30
   },
   {
    "a": "apollo",
@@ -570,7 +562,7 @@
    "f": [
     "tools"
    ],
-   "bog": 90
+   "bog": 60
   },
   {
    "a": "github",
@@ -579,21 +571,21 @@
    "f": [
     "tools"
    ],
-   "bog": 60
+   "bog": 100
   },
   {
    "a": "claude",
    "b": "weclapp",
-   "t": "liest Weclapp (EPS-Weclapp-Erweiterung)",
+   "t": "liest direkt (EPS-Weclapp-Erweiterung)",
    "f": [
     "tools"
    ],
-   "bog": -40
+   "bog": -45
   },
   {
    "a": "claude",
    "b": "navaya",
-   "t": "nur mit „@mcp“",
+   "t": "„@mcp“",
    "f": [
     "kunde",
     "daten",
@@ -609,7 +601,7 @@
     "daten",
     "tools"
    ],
-   "bog": -30
+   "bog": 0
   },
   {
    "a": "claude",
@@ -618,16 +610,6 @@
    "f": [
     "tools"
    ]
-  },
-  {
-   "a": "claude",
-   "b": "export",
-   "t": "bereitet Daten auf",
-   "f": [
-    "daten",
-    "tools"
-   ],
-   "bog": -40
   },
   {
    "a": "homescreen",
@@ -674,8 +656,30 @@
   {
    "a": "homescreen",
    "b": "claude",
-   "t": "startet",
-   "k": "start"
+   "t": "nutzt",
+   "f": [
+    "tools"
+   ]
+  },
+  {
+   "a": "converter",
+   "b": "claude",
+   "t": "Datenblätter je Artikel",
+   "k": "geplant",
+   "f": [
+    "daten"
+   ],
+   "bog": 20
+  },
+  {
+   "a": "export",
+   "b": "claude",
+   "t": "Stammdaten · Import-Paket",
+   "k": "migration",
+   "f": [
+    "daten"
+   ],
+   "bog": -40
   }
  ],
  "tour": [
@@ -898,6 +902,8 @@
    "k": [
     "selectline",
     "export",
+    "claude",
+    "navaya",
     "weclapp",
     "konfigurator"
    ],
@@ -908,6 +914,14 @@
     ],
     [
      "export",
+     "claude"
+    ],
+    [
+     "claude",
+     "navaya"
+    ],
+    [
+     "navaya",
      "weclapp"
     ],
     [
@@ -915,7 +929,7 @@
      "konfigurator"
     ]
    ],
-   "d": "Zum Schluss der Hintergrund: Die Artikeldaten stammen aus SelectLine, werden exportiert, aufbereitet und nach Weclapp importiert; der Konfigurator bekommt daraus seine Gerätedaten."
+   "d": "Zum Schluss der Hintergrund: Die Artikeldaten stammen aus SelectLine und werden exportiert. Claude bereitet sie auf und bringt sie über den NAVAYA-Connector nach Weclapp; der Konfigurator bekommt aus dem Export seine Gerätedaten."
   }
  ]
 }
